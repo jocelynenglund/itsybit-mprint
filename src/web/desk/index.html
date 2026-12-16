@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marilyn's desk · Mprint</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a pin maker's order desk, quick to tap with one thumb
+   IDEA: order slips clipped on the cutting mat, the next thing to do on each
+   COLOUR+TYPE: paper white, hot pink accent, sunny yellow support; Fredoka titles, Nunito body */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf5,#1b1420);--card:light-dark(#ffffff,#271d2d);--ink:light-dark(#221a26,#f6eef4);--mut:light-dark(#6f6274,#b9a9bf);--line:light-dark(#eadfe6,#3e3044);--pink:#ff3d7f;--sun:#ffc93c;--mat:light-dark(#fde9f0,#2f2135)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:20px max(4vw,16px) 6px}
+.top h1{font-size:clamp(28px,6vw,42px)}.top h1 span{color:var(--pink)}
+main{max-width:720px;padding:10px max(4vw,16px) 50px;display:grid;gap:16px}
+.mat{background:var(--mat);border-radius:18px;padding:14px;display:grid;gap:14px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
+.card h2{font-size:22px}
+.money{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.money b{display:block;font-family:Fredoka,sans-serif;font-size:26px;color:var(--pink);font-weight:600;line-height:1.1}
+.money span{font-size:13px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,textarea{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:16px;flex:1 1 140px}
+.btn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:700}
+.btn.pri{background:var(--pink);border-color:var(--pink);color:#fff}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#221a26}
+.btn:disabled{opacity:.5;cursor:default}
+.step{margin:0;font-weight:700}
+.step.act{color:var(--pink)}
+.who{margin:0;font-size:14px;color:var(--mut)}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.pins img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);display:block}
+.msg{margin:0;font-size:14px;color:var(--mut);min-height:1.2em}
+.err{color:#c4194f;font-weight:700}
+.warn{background:var(--sun);color:#221a26;border-radius:10px;padding:8px 12px;margin:0;font-weight:700}
+.done{opacity:.75}
+</style></head><body>
+<header class="top"><h1><span>M</span>arilyn's desk</h1></header>
+<main id="main">
+ <p class="msg" id="gate" hidden>This desk opens with Marilyn's private link. Ask for it again if it got lost.</p>
+ <div class="mat" id="desk" hidden>
+  <section class="card" aria-label="Shop money"><h2>Shop money</h2>
+   <div class="money"><div><b id="earned">0 kr</b><span>Earned</span></div><div><b id="owed">0 kr</b><span>Still to pay</span></div><div><b id="sold">0</b><span>Pins sold</span></div></div>
+  </section>
+  <section class="card" aria-label="Swish"><h2>Swish</h2>
+   <p class="warn" id="noswish" hidden>Set your Swish number first, so they can pay.</p>
+   <div class="row"><input id="snum" inputmode="tel" placeholder="Swish number" aria-label="Swish number"><input id="sname" placeholder="Name on Swish" aria-label="Name on Swish"><button class="btn pri" id="ssave">Save Swish</button></div>
+   <p class="msg" id="smsg"></p>
+  </section>
+  <section aria-label="Orders" style="display:grid;gap:14px"><h2 id="oh">Orders</h2><div id="list" style="display:grid;gap:14px"></div></section>
+  <p class="msg" id="msg"></p>
+ </div>
+</main>
+<script src="desk.js"></script>
+</body></html>

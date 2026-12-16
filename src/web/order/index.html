@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My pin order · Mprint</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful craft table, plain words for a kid checking on their pins
+   IDEA: a little order slip pinned to the cutting mat
+   COLOUR+TYPE: paper white, hot pink accent, sunny yellow support; Fredoka titles, Nunito body */
+:root{color-scheme:light dark;--bg:light-dark(#fffaf5,#1b1420);--card:light-dark(#ffffff,#271d2d);--ink:light-dark(#221a26,#f6eef4);--mut:light-dark(#6f6274,#b9a9bf);--line:light-dark(#eadfe6,#3e3044);--pink:#ff3d7f;--sun:#ffc93c;--mat:light-dark(#fde9f0,#2f2135)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,a{font:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:20px max(4vw,16px) 6px}
+.top h1{font-size:clamp(30px,6vw,44px)}.top h1 span{color:var(--pink)}
+.top a{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700}
+main{max-width:640px;padding:10px max(4vw,16px) 40px;margin:0 auto 0 0}
+.mat{background:var(--mat);border-radius:18px;padding:14px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+.slip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px}
+.who{margin:0;color:var(--mut);font-size:15px}
+.status{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(24px,5.5vw,32px);line-height:1.15;margin:0}
+.status.good{color:var(--pink)}
+.go{display:flex;align-items:center;justify-content:center;text-align:center;background:var(--pink);color:#fff;border:0;border-radius:14px;min-height:56px;padding:8px 16px;font-size:19px;font-weight:700;cursor:pointer;text-decoration:none}
+.go.alt{background:var(--sun);color:#221a26}
+.go:disabled{opacity:.5;cursor:default}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px}
+.pins img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.2);display:block}
+.msg{margin:0;color:var(--mut);font-size:14px;min-height:1.2em}
+.err{color:#c4194f;font-weight:700}
+.small{font-size:14px;color:var(--mut);margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="top"><h1><span>M</span>print</h1><a href="../">Make more pins</a></header>
+<main><div class="mat"><section class="slip" aria-live="polite" id="slip">
+ <p class="who" id="who">Looking for your order…</p>
+ <p class="status" id="status"></p>
+ <div class="pins" id="pins"></div>
+ <a class="go" id="swish" hidden>Pay with Swish</a>
+ <button class="go alt" id="paid" hidden>I've paid</button>
+ <p class="msg" id="msg"></p>
+ <p class="small">Marilyn sees your first name, your note and these pins. They're deleted 30 days after you get your pins. Keep this link private: it is the only way to see this order.</p>
+</section></div></main>
+<script src="order.js"></script>
+</body></html>
