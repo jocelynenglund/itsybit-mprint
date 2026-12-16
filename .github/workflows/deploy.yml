@@ -2,7 +2,7 @@ name: Deploy
 
 # mprint is a static page: everything runs in the browser (circle finding, the AI sharpener,
 # the PDF). Pushing main checks the page, then uploads src/web/ to mprint.itsybit.se
-# (FTP folder /mprint/) and to prototype.itsybit.se/mprint/; src/mpins/ (the doorway) to mpins.itsybit.se.
+# (FTP folder /mprint/) and to prototype.itsybit.se/mprint/.
 on:
   push:
     branches: [main]
@@ -47,12 +47,3 @@ jobs:
           local-dir: ./src/web/
           server-dir: /prototype/mprint/
           state-name: .ftp-deploy-sync-state-prototype.json
-      - name: Deploy mpins.itsybit.se (the doorway)
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          local-dir: ./src/mpins/
-          server-dir: /mpins/
-          state-name: .ftp-deploy-sync-state-mpins.json
