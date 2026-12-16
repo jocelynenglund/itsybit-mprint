@@ -1,0 +1,49 @@
+name: Deploy
+
+# mprint is a static page: everything runs in the browser (circle finding, the AI sharpener,
+# the PDF). Pushing main checks the page, then uploads src/web/ to mprint.itsybit.se
+# (FTP folder /mprint/) and to prototype.itsybit.se/mprint/.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the page
+        run: node scripts/check.mjs
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # whats-new.sh reads the full history
+      - name: Generate whats-new.json
+        run: ./whats-new.sh src/web/whats-new.json
+      - name: Deploy to mprint.itsybit.se
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./src/web/
+          server-dir: /mprint/
+      - name: Deploy to prototype.itsybit.se/mprint/
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./src/web/
+          server-dir: /prototype/mprint/
+          state-name: .ftp-deploy-sync-state-prototype.json
