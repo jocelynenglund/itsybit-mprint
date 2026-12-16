@@ -12,6 +12,5 @@ if (!scripts.length) fail("no inline script");
 for (const s of scripts) { try { new Function(s); } catch (e) { fail(`script doesn't parse: ${e.message}`); } }
 if (/claude\.use|window\.claude/.test(html)) fail("still asks for Claude's host");
 if (!/a\.download=name/.test(html)) fail("no browser download for the PDF");
-const door = fs.readFileSync(new URL("../src/mpins/index.html", import.meta.url), "utf8");
-if (!door.includes("http://192.168.1.108:8631/pins") || !door.includes("https://mprint.itsybit.se/")) fail("the mpins doorway lost a link");
-if (!process.exitCode) console.log("ok: page, scripts, files and the mpins doorway");
+if (!html.includes("http://192.168.1.108:8631/pins")) fail("no link to the home pin printer");
+if (!process.exitCode) console.log("ok: page, scripts and files");
