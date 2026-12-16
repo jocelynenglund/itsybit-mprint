@@ -1,0 +1,15 @@
+// The page's checks: every file it loads is here, its script parses, and nothing still
+// asks for Claude (it runs on its own site now).
+import fs from "node:fs";
+const web = new URL("../src/web/", import.meta.url);
+const html = fs.readFileSync(new URL("index.html", web), "utf8");
+const fail = (m) => { console.error("FAIL:", m); process.exitCode = 1; };
+for (const f of ["jspdf.umd.min.js", "ort.wasm.min.js", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm",
+  "anime4x.model.js", "web.config", "slices/whats-new/whats-new.js", "slices/whats-new/slice.css"])
+  if (!fs.existsSync(new URL(f, web))) fail(`missing ${f}`);
+const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+if (!scripts.length) fail("no inline script");
+for (const s of scripts) { try { new Function(s); } catch (e) { fail(`script doesn't parse: ${e.message}`); } }
+if (/claude\.use|window\.claude/.test(html)) fail("still asks for Claude's host");
+if (!/a\.download=name/.test(html)) fail("no browser download for the PDF");
+if (!process.exitCode) console.log("ok: page, scripts and files");
