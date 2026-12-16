@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mpins</title>
+<meta name="description" content="Make button pins: print them on the studio printer at home, or make a PDF anywhere.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffaf5,#1b1420);--card:light-dark(#ffffff,#271d2d);--ink:light-dark(#221a26,#f6eef4);--mut:light-dark(#6f6274,#b9a9bf);--line:light-dark(#eadfe6,#3e3044);--pink:#ff3d7f;--sun:#ffc93c;--mat:light-dark(#fde9f0,#2f2135)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--mat);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;padding:24px 16px}
+main{width:min(460px,100%);display:grid;gap:16px}
+h1{margin:0 0 4px;font-size:44px;line-height:1;letter-spacing:-.5px}h1 span{color:var(--pink)}
+p{margin:0}.lede{color:var(--mut)}
+a.choice{display:grid;gap:4px;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px 20px;min-height:44px}
+a.choice b{font-size:21px}a.choice span{color:var(--mut);font-size:15px}
+a.home{background:var(--pink);border-color:var(--pink);color:#fff}a.home span{color:#ffe3ee}
+a.choice:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.small{font-size:14px;color:var(--mut)}
+</style></head><body>
+<main>
+  <header><h1><span>m</span>pins</h1><p class="lede">Make button pins from your own designs.</p></header>
+  <a class="choice home" href="http://192.168.1.108:8631/pins"><b>At home: print them</b><span>On the home wifi. The studio computer sharpens your designs and prints a page on the Epson. Your pictures stay in the house.</span></a>
+  <a class="choice" href="https://mprint.itsybit.se/"><b>Not home: make a PDF</b><span>Works anywhere. Pick your pins, save the PDF, print it later at actual size.</span></a>
+  <p class="small">If "print them" doesn't open, you're not on the home wifi: make a PDF instead.</p>
+</main>
+</body></html>
