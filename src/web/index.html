@@ -13,7 +13,7 @@
    LAYOUT: sheet left, queue + press settings right, page previews below; stacks on phones */
 :root{color-scheme:light dark;--bg:light-dark(#fffaf5,#1b1420);--card:light-dark(#ffffff,#271d2d);--ink:light-dark(#221a26,#f6eef4);--mut:light-dark(#6f6274,#b9a9bf);--line:light-dark(#eadfe6,#3e3044);--pink:#ff3d7f;--sun:#ffc93c;--mat:light-dark(#fde9f0,#2f2135)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
 button,select,input{font:inherit;color:inherit}
@@ -82,6 +82,11 @@ input[type=range]{width:100%;accent-color:var(--pink);min-height:32px}
 .go{background:var(--pink);color:#fff;border:0;border-radius:14px;min-height:52px;font-size:18px;font-weight:700;cursor:pointer}
 .go:disabled{opacity:.45;cursor:default}
 .msg{font-size:14px;color:var(--mut);margin:0;min-height:1.2em}
+.go.alt{background:var(--sun);color:#221a26}
+.orderbox{display:grid;gap:10px;background:var(--mat);border-radius:14px;padding:12px}
+.orderbox input,.orderbox textarea{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:16px}
+#olist a{display:flex;align-items:center;min-height:44px;color:var(--pink);font-weight:700}
+.msg.bad{color:#c4194f;font-weight:700}
 details summary{cursor:pointer;font-weight:700;min-height:32px}
 </style>
 <div class="side">
@@ -93,6 +98,20 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
  <button class="go" id="make" disabled>Make PDF</button>
  <div class="tools" style="margin:0"><button class="btn" id="clear" disabled>Clear queue</button></div>
  <p class="msg" id="msg"></p>
+ <button class="go alt" id="orderBtn" disabled aria-expanded="false" aria-controls="orderBox">Order from Marilyn</button>
+ <div class="orderbox" id="orderBox" hidden>
+  <label class="f"><span>Your first name</span><input id="oname" maxlength="40" autocomplete="given-name"></label>
+  <label class="f"><span>Note for Marilyn (if you like)</span><textarea id="onote" maxlength="300" rows="2"></textarea></label>
+  <p class="msg">Marilyn sees your first name, your note and these pins. They're deleted 30 days after you get your pins.</p>
+  <button class="go" id="osend">Send my order</button>
+  <p class="msg" id="omsg" role="status"></p>
+  <div id="odone" hidden>
+   <p class="msg" style="color:var(--ink)"><b>Sent!</b> This is your private link. Keep it: it shows what Marilyn says.</p>
+   <input id="olink" readonly aria-label="Your private order link">
+   <div class="tools" style="margin:0"><button class="btn" id="ocopy">Copy</button><a class="btn" id="oopen" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Open</a></div>
+  </div>
+ </div>
+ <div id="olistBox" hidden><h3 style="font-family:Fredoka,sans-serif;font-size:18px;margin:0 0 4px">Your orders</h3><ul id="olist" style="list-style:none;padding:0;margin:0;display:grid;gap:4px"></ul></div>
 </section>
 <section class="panel" aria-label="Press settings">
  <details><summary>Press settings</summary>
@@ -286,7 +305,7 @@ function renderPin(q,P){const key=[q.id,P,st.size,st.cut].join('|');if(cache.has
 function renderQueue(){const[W,H]=PAPER[st.paper],L=layout(W,H,st.cut,st.gap),per=L.pts.length,n=queue.length,pages=Math.ceil(n/per),rest=n%per;
   $('qn').textContent=n;$('qbar').style.width=(n?((rest||per)/per*100):0)+'%';
   $('qinfo').textContent=!n?`A full page holds ${per}.`:rest?`${pages} page${pages>1?'s':''} · ${per-rest} more fill${per-rest===1?'s':''} the last page (${per} per page).`:`${pages} full page${pages>1?'s':''} (${per} per page).`;
-  $('make').disabled=!n||busy;$('clear').disabled=!n;$('clear').textContent='Clear queue';clearArm=false;
+  $('make').disabled=!n||busy;$('orderBtn').disabled=!n||busy;$('clear').disabled=!n;$('clear').textContent='Clear queue';clearArm=false;
   const q=$('queue');q.innerHTML='';
   queue.forEach((it,i)=>{const d=document.createElement('div');d.className='qi';const im=document.createElement('img');im.src=it.img.src;im.alt=`Pin ${i+1}`;
     const b=document.createElement('button');b.textContent='×';b.setAttribute('aria-label',`Remove pin ${i+1}`);
@@ -323,6 +342,30 @@ $('make').onclick=async()=>{const btn=$('make');if(!window.jspdf){$('msg').textC
     $('msg').textContent=`Made ${name}. Printed them? Tap "Clear queue".`;}
   catch(err){const c=err&&err.code;$('msg').textContent=err&&err.name==='AbortError'?'Sharing cancelled.':'Something went wrong making the PDF. Try again.';}
   finally{btn.disabled=false;btn.textContent='Make PDF';}};
+
+/* ---------- order from Marilyn: send the queue to the pin shop ---------- */
+const API=new URLSearchParams(location.search).get('api')||'https://labsapi-hmeva5cfhdfkejhz.westeurope-01.azurewebsites.net/api/pinshop';
+const orderLink=k=>{const u=new URL('order/',location.href);u.search='';u.searchParams.set('k',k);const a=new URLSearchParams(location.search).get('api');if(a)u.searchParams.set('api',a);return u.href;};
+const loadOrders=()=>{try{const v=JSON.parse(localStorage.getItem('mprint-orders')||'[]');return Array.isArray(v)?v:[];}catch(e){return[]}};
+function renderOrders(){const l=loadOrders(),ul=$('olist');ul.innerHTML='';$('olistBox').hidden=!l.length;
+  l.slice().reverse().forEach(o=>{const li=document.createElement('li'),a=document.createElement('a');a.href=orderLink(o.statusKey);
+    a.textContent=`Order ${o.orderId} · ${o.pins} pin${o.pins===1?'':'s'} · ${new Date(o.at).toLocaleDateString('sv-SE')}`;li.appendChild(a);ul.appendChild(li);});}
+const toJpeg=it=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,512,512);x.imageSmoothingQuality='high';x.drawImage(it.img,0,0,512,512);return c.toDataURL('image/jpeg',.85);};
+const omsg=(t,bad)=>{$('omsg').textContent=t||'';$('omsg').className=bad?'msg bad':'msg';};
+$('orderBtn').onclick=()=>{const b=$('orderBox');b.hidden=!b.hidden;$('orderBtn').setAttribute('aria-expanded',!b.hidden);if(!b.hidden)$('oname').focus();};
+$('osend').onclick=async()=>{const btn=$('osend');if(!queue.length){omsg('Pick at least one pin first',true);return;}
+  btn.disabled=true;omsg('Sending…');await tick();
+  try{const pins=queue.map(toJpeg);
+    const r=await fetch(API+'/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({customer:$('oname').value.trim(),note:$('onote').value.trim()||undefined,pins})});
+    let b={};try{b=await r.json()}catch(e){}
+    if(!r.ok||!b.statusKey){omsg(b.reason||'That did not work. Try again.',true);}
+    else{const o=loadOrders();o.push({orderId:b.orderId,statusKey:b.statusKey,pins:pins.length,at:Date.now()});
+      try{localStorage.setItem('mprint-orders',JSON.stringify(o))}catch(e){}
+      const link=orderLink(b.statusKey);$('olink').value=link;$('oopen').href=link;$('odone').hidden=false;omsg('');renderOrders();}}
+  catch(e){omsg("Can't reach the shop right now. Try again in a bit.",true);}
+  btn.disabled=false;};
+$('ocopy').onclick=async()=>{const i=$('olink');i.select();try{await navigator.clipboard.writeText(i.value);$('ocopy').textContent='Copied!';}catch(e){document.execCommand&&document.execCommand('copy');$('ocopy').textContent='Copied!';}setTimeout(()=>$('ocopy').textContent='Copy',1800);};
+renderOrders();
 
 /* ---------- settings ---------- */
 function syncUI(){$('size').value=st.size;$('cut').value=st.cut;$('paper').value=st.paper;$('gap').value=st.gap;$('gapv').textContent=st.gap;$('ins').value=st.ins;$('insv').textContent=st.ins;}
