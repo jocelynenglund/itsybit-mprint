@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mprint</title>
-<meta name="description" content="Make button pins: add a sheet of designs, pick your pins, print a page at actual size.">
+<title data-i18n="titleMaker">Mprint</title>
+<meta name="description" content="Make button pins: add a sheet of designs, pick your pins, print a page at actual size." data-i18n-attr="content:metaDescription">
 <link rel="stylesheet" href="slices/whats-new/slice.css">
 <script src="slices/whats-new/whats-new.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 .top p{margin:0;color:var(--mut);max-width:62ch}
 </style>
 <style>.home{margin-left:auto;display:inline-flex;flex-direction:column;justify-content:center;background:var(--pink);color:#fff;text-decoration:none;border-radius:14px;padding:8px 16px;min-height:44px;font-weight:700;line-height:1.2}.home small{font-weight:400;opacity:.9}.home:focus-visible{outline:3px solid var(--sun);outline-offset:2px}@media(max-width:620px){.home{margin-left:0;width:100%}}</style>
-<header class="top"><h1><span>M</span>print</h1><p>Add a sheet or single pictures, tap the pins you want, put them in the queue, then print a page when it's full.</p><a class="home" href="http://192.168.1.108:8631/pins">At home? Print on the studio printer<small>Home wifi only. Away from home, make a PDF here.</small></a></header>
+<header class="top"><h1><span>M</span>print</h1><p data-i18n="intro">Add a sheet or single pictures, tap the pins you want, put them in the queue, then print a page when it's full.</p><a class="home" href="http://192.168.1.108:8631/pins"><span data-i18n="homePrint">At home? Print on the studio printer</span><small data-i18n="homeNote">Home wifi only. Away from home, make a PDF here.</small></a></header>
 
 <style>
 .wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,1fr);gap:20px;padding:14px max(4vw,16px) 8px;max-width:1240px}
@@ -50,18 +50,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 input[type=range]{width:100%;accent-color:var(--pink);min-height:32px}
 </style>
 <main class="wrap">
-<section aria-label="Sheet">
+<section aria-label="Sheet" data-i18n-attr="aria-label:sheetLabel">
  <div class="mat">
-  <div class="tabs" id="tabs"><label class="up">+ Add pictures<input id="file" type="file" accept="image/*" multiple></label></div>
-  <div class="stage" id="stage"><div class="empty">Loading…</div></div>
+  <div class="tabs" id="tabs"><label class="up"><span data-i18n="addPictures">+ Add pictures</span><input id="file" type="file" accept="image/*" multiple></label></div>
+  <div class="stage" id="stage"><div class="empty" data-i18n="loading">Loading…</div></div>
   <div class="tools">
-   <button class="btn add" id="addq" disabled>Add to queue</button>
-   <button class="btn" id="all">All</button><button class="btn" id="none">None</button>
-   <button class="btn" id="fix" aria-pressed="false">Fix circles</button>
-   <button class="btn" id="del">Remove sheet</button>
+   <button class="btn add" id="addq" disabled data-i18n="addToQueue">Add to queue</button>
+   <button class="btn" id="all" data-i18n="all">All</button><button class="btn" id="none" data-i18n="none">None</button>
+   <button class="btn" id="fix" aria-pressed="false" data-i18n="fixCircles">Fix circles</button>
+   <button class="btn" id="del" data-i18n="removeSheet">Remove sheet</button>
   </div>
-  <label class="zoom"><span>Trim edge <output id="insv">2</output>% <span class="note" style="margin:0;font-weight:400">(minus zooms out, for words that run to the edge)</span></span><input id="ins" type="range" min="-20" max="15" step="1" value="2"></label>
-  <p class="note" id="hint">Tap a circle to pick or skip it. Pink ones go in the queue.</p>
+  <label class="zoom"><span><span data-i18n="trimEdge">Trim edge</span> <output id="insv">2</output>% <span class="note" style="margin:0;font-weight:400" data-i18n="trimNote">(minus zooms out, for words that run to the edge)</span></span><input id="ins" type="range" min="-20" max="15" step="1" value="2"></label>
+  <p class="note" id="hint" data-i18n="hint">Tap a circle to pick or skip it. Pink ones go in the queue.</p>
  </div>
 </section>
 
@@ -90,44 +90,44 @@ input[type=range]{width:100%;accent-color:var(--pink);min-height:32px}
 details summary{cursor:pointer;font-weight:700;min-height:32px}
 </style>
 <div class="side">
-<section class="panel" aria-label="Print queue">
- <div class="qh"><h2>Print queue</h2><span><b id="qn">0</b> pins</span></div>
+<section class="panel" aria-label="Print queue" data-i18n-attr="aria-label:printQueueLabel">
+ <div class="qh"><h2 data-i18n="printQueue">Print queue</h2><span><b id="qn">0</b> <span data-i18n="pinsWord">pins</span></span></div>
  <div class="fill" aria-hidden="true"><i id="qbar" style="width:0"></i></div>
  <p class="msg" id="qinfo">A full page holds 9.</p>
  <div class="queue" id="queue"></div>
- <button class="go" id="make" disabled>Make PDF</button>
- <div class="tools" style="margin:0"><button class="btn" id="clear" disabled>Clear queue</button></div>
+ <button class="go" id="make" disabled data-i18n="makePdf">Make PDF</button>
+ <div class="tools" style="margin:0"><button class="btn" id="clear" disabled data-i18n="clearQueue">Clear queue</button></div>
  <p class="msg" id="msg"></p>
- <button class="go alt" id="orderBtn" disabled aria-expanded="false" aria-controls="orderBox">Order from Marilyn</button>
+ <button class="go alt" id="orderBtn" disabled aria-expanded="false" aria-controls="orderBox" data-i18n="orderFromMarilyn">Order from Marilyn</button>
  <div class="orderbox" id="orderBox" hidden>
   <div id="oform">
-  <label class="f"><span>Your first name</span><input id="oname" maxlength="40" autocomplete="given-name"></label>
-  <label class="f"><span>Note for Marilyn (if you like)</span><textarea id="onote" maxlength="300" rows="2"></textarea></label>
-  <p class="msg">Marilyn sees your first name, your note and these pins. They're deleted 30 days after you get your pins.</p>
-  <button class="go" id="osend">Send my order</button>
+  <label class="f"><span data-i18n="yourName">Your first name</span><input id="oname" maxlength="40" autocomplete="given-name"></label>
+  <label class="f"><span data-i18n="noteLabel">Note for Marilyn (if you like)</span><textarea id="onote" maxlength="300" rows="2"></textarea></label>
+  <p class="msg" data-i18n="orderPrivacy">Marilyn sees your first name, your note and these pins. They're deleted 30 days after you get your pins.</p>
+  <button class="go" id="osend" data-i18n="sendOrder">Send my order</button>
   </div>
   <p class="msg" id="omsg" role="status"></p>
   <div id="odone" hidden>
-   <p class="msg" style="color:var(--ink)"><b>Sent!</b> This is your private link. Keep it: it shows what Marilyn says.</p>
-   <input id="olink" readonly aria-label="Your private order link">
-   <div class="tools" style="margin:0"><button class="btn" id="ocopy">Copy</button><a class="btn" id="oopen" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Open</a></div>
-   <button class="btn" id="oagain" style="margin-top:8px">Make another order</button>
+   <p class="msg" style="color:var(--ink)"><b data-i18n="sentBold">Sent!</b> <span data-i18n="sentRest">This is your private link. Keep it: it shows what Marilyn says.</span></p>
+   <input id="olink" readonly aria-label="Your private order link" data-i18n-attr="aria-label:privateLink">
+   <div class="tools" style="margin:0"><button class="btn" id="ocopy" data-i18n="copy">Copy</button><a class="btn" id="oopen" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" data-i18n="open">Open</a></div>
+   <button class="btn" id="oagain" style="margin-top:8px" data-i18n="makeAnother">Make another order</button>
   </div>
  </div>
- <div id="olistBox" hidden><h3 style="font-family:Fredoka,sans-serif;font-size:18px;margin:0 0 4px">Your orders</h3><ul id="olist" style="list-style:none;padding:0;margin:0;display:grid;gap:4px"></ul></div>
+ <div id="olistBox" hidden><h3 style="font-family:Fredoka,sans-serif;font-size:18px;margin:0 0 4px" data-i18n="yourOrders">Your orders</h3><ul id="olist" style="list-style:none;padding:0;margin:0;display:grid;gap:4px"></ul></div>
 </section>
-<section class="panel" aria-label="Press settings">
- <details><summary>Press settings</summary>
+<section class="panel" aria-label="Press settings" data-i18n-attr="aria-label:pressSettings">
+ <details><summary data-i18n="pressSettings">Press settings</summary>
  <div style="display:grid;gap:12px;margin-top:8px">
- <label class="f"><span>Button size</span><select id="size">
+ <label class="f"><span data-i18n="buttonSize">Button size</span><select id="size">
   <option value="25">25 mm (1")</option><option value="32">32 mm (1¼")</option><option value="37">37 mm (1½")</option>
-  <option value="44">44 mm (1¾")</option><option value="58" selected>58 mm (2.28") – VEVOR large</option><option value="75">75 mm (3")</option></select></label>
+  <option value="44">44 mm (1¾")</option><option value="58" selected data-i18n="size58">58 mm (2.28") – VEVOR large</option><option value="75">75 mm (3")</option></select></label>
  <div class="row2">
-  <label class="f"><span>Paper circle (mm)</span><input id="cut" type="number" min="10" max="120" step="0.5" value="70"></label>
-  <label class="f"><span>Paper</span><select id="paper"><option value="a4">A4</option><option value="letter">US Letter</option></select></label>
+  <label class="f"><span data-i18n="paperCircle">Paper circle (mm)</span><input id="cut" type="number" min="10" max="120" step="0.5" value="70"></label>
+  <label class="f"><span data-i18n="paper">Paper</span><select id="paper"><option value="a4">A4</option><option value="letter" data-i18n="paperLetter">US Letter</option></select></label>
  </div>
- <label class="f"><span>Gap between circles: <output id="gapv">6</output> mm</span><input id="gap" type="range" min="2" max="20" step="1" value="6"></label>
- <p class="msg">The paper circle is bigger than the button because its edge folds behind the pin.</p>
+ <label class="f"><span><span data-i18n="gapBetween">Gap between circles:</span> <output id="gapv">6</output> mm</span><input id="gap" type="range" min="2" max="20" step="1" value="6"></label>
+ <p class="msg" data-i18n="paperCircleNote">The paper circle is bigger than the button because its edge folds behind the pin.</p>
  </div></details>
 </section>
 </div>
@@ -141,9 +141,10 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 .strip canvas{display:block;width:180px;height:auto;background:#fff;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
 .strip figcaption{font-size:13px;color:var(--mut);margin-top:6px;text-align:center}
 </style>
-<section class="pages" aria-label="Print preview"><h2>Print preview</h2><div class="strip" id="strip"></div>
-<p class="note">Print at <b>100% / "Actual size"</b>, never "Fit to page". The 2-inch ruler on page 1 checks the scale. Cut on the dashed lines.</p></section>
+<section class="pages" aria-label="Print preview" data-i18n-attr="aria-label:previewLabel"><h2 data-i18n="previewTitle">Print preview</h2><div class="strip" id="strip"></div>
+<p class="note" data-i18n-html="previewNote">Print at <b>100% / "Actual size"</b>, never "Fit to page". The 2-inch ruler on page 1 checks the scale. Cut on the dashed lines.</p></section>
 
+<script src="i18n.js"></script>
 <script src="jspdf.umd.min.js"></script>
 <script src="ort.wasm.min.js"></script>
 <script>
@@ -247,20 +248,20 @@ function sortRows(cs){cs.sort((a,b)=>a.y-b.y);const rows=[];
   return rows.flatMap(r=>r.sort((a,b)=>a.x-b.x));}
 
 /* ---------- sheets ---------- */
-async function addSheet(img,name){$('msg').textContent=`Finding circles on ${name}…`;await new Promise(r=>setTimeout(r,30));
+async function addSheet(img,name){$('msg').textContent=T('findingCircles',name);await new Promise(r=>setTimeout(r,30));
   const circles=detect(img);sheets.push({img,name,circles});cur=sheets.length-1;renderTabs();drawStage();
-  $('msg').textContent=`Found ${circles.length} circle${circles.length===1?'':'s'} on ${name}.`;}
+  $('msg').textContent=T('foundCircles',circles.length,name);}
 $('file').addEventListener('change',async e=>{
   for(const f of e.target.files){const url=URL.createObjectURL(f);
-    try{const img=await loadImg(url);await addSheet(img,f.name.replace(/\.[^.]+$/,'').slice(0,20)||'Picture');}
-    catch(err){$('msg').textContent=`Couldn't open ${f.name}. Try a JPG or PNG screenshot.`;}}
+    try{const img=await loadImg(url);await addSheet(img,f.name.replace(/\.[^.]+$/,'').slice(0,20)||T('defaultPicture'));}
+    catch(err){$('msg').textContent=T('cantOpen',f.name);}}
   e.target.value='';});
 function renderTabs(){const t=$('tabs');[...t.querySelectorAll('.tab')].forEach(b=>b.remove());
   sheets.forEach((s,i)=>{const b=document.createElement('button');b.className='tab';b.textContent=`${s.name} (${s.circles.length})`;
     b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{cur=i;renderTabs();drawStage();};t.insertBefore(b,t.lastElementChild);});
-  const n=sheets[cur]?sheets[cur].circles.filter(c=>c.on).length:0;$('addq').disabled=!n||busy;$('addq').textContent=n?`Add ${n} to queue`:'Add to queue';}
+  const n=sheets[cur]?sheets[cur].circles.filter(c=>c.on).length:0;$('addq').disabled=!n||busy;$('addq').textContent=n?T('addNToQueue',n):T('addToQueue');}
 function drawStage(){const sg=$('stage');const s=sheets[cur];
-  if(!s){sg.innerHTML='<div class="empty">Add a sheet of pin designs or single pictures.</div>';renderTabs();return;}
+  if(!s){sg.innerHTML='';{const e=document.createElement('div');e.className='empty';e.textContent=T('emptyStage');sg.appendChild(e);}renderTabs();return;}
   let cv=sg.querySelector('canvas');if(!cv){sg.innerHTML='';cv=document.createElement('canvas');sg.appendChild(cv);cv.addEventListener('click',tap);}
   const k=Math.min(1,1100/s.img.width);cv.width=Math.round(s.img.width*k);cv.height=Math.round(s.img.height*k);
   const x=cv.getContext('2d');x.drawImage(s.img,0,0,cv.width,cv.height);
@@ -282,13 +283,13 @@ $('all').onclick=()=>{const s=sheets[cur];if(!s)return;s.circles.forEach(c=>c.on
 $('none').onclick=()=>{const s=sheets[cur];if(!s)return;s.circles.forEach(c=>c.on=false);drawStage();};
 $('del').onclick=()=>{if(cur<0)return;sheets.splice(cur,1);cur=Math.min(cur,sheets.length-1);drawStage();};
 $('fix').onclick=e=>{fixMode=!fixMode;e.currentTarget.setAttribute('aria-pressed',fixMode);
-  $('hint').textContent=fixMode?'Fix mode: tap a missed design to add a circle there, tap a wrong circle to remove it. Tap "Fix circles" again when done.':'Tap a circle to pick or skip it. Pink ones go in the queue.';};
+  $('hint').textContent=fixMode?T('hintFix'):T('hint');};
 $('ins').oninput=e=>{st.ins=+e.target.value;$('insv').textContent=st.ins;save();drawStage();};
 
 /* ---------- add to queue: crop, enhance, store ---------- */
 $('addq').onclick=async()=>{const s=sheets[cur];if(!s||busy)return;const picks=s.circles.filter(c=>c.on);if(!picks.length)return;
   busy=true;renderTabs();let ai=true;
-  for(let i=0;i<picks.length;i++){const c=picks[i],R=c.r*(1-st.ins/100);$('msg').textContent=`Enhancing ${i+1} of ${picks.length}…`;await tick();
+  for(let i=0;i<picks.length;i++){const c=picks[i],R=c.r*(1-st.ins/100);$('msg').textContent=T('enhancing',i+1,picks.length);await tick();
     let face;const side=2*R;
     if(side<900&&ai){const n=Math.max(16,Math.min(300,Math.round(side)));const t=document.createElement('canvas');t.width=t.height=n;const tx=t.getContext('2d');
       tx.fillStyle='#fff';tx.fillRect(0,0,n,n);tx.imageSmoothingQuality='high';tx.drawImage(s.img,c.x-R,c.y-R,side,side,0,0,n,n);
@@ -299,7 +300,7 @@ $('addq').onclick=async()=>{const s=sheets[cur];if(!s||busy)return;const picks=s
     const item={id,blob,added:Date.now()};await dbDo('readwrite',q=>q.put(item));
     queue.push({id,blob,img:await loadImg(URL.createObjectURL(blob))});c.on=false;c.done=true;}
   busy=false;drawStage();renderQueue();
-  $('msg').textContent=ai?`Added ${picks.length} to the queue.`:`Added ${picks.length} to the queue (without AI sharpening; it couldn't start on this device).`;};
+  $('msg').textContent=ai?T('addedN',picks.length):T('addedNoAi',picks.length);};
 
 /* ---------- layout ---------- */
 function layout(W,H,D,g,m=6){let best=null;
@@ -333,11 +334,11 @@ function renderPin(q,P){const key=[q.id,P,st.size,st.cut].join('|');if(cache.has
 /* ---------- queue + preview ---------- */
 function renderQueue(){const[W,H]=PAPER[st.paper],L=layout(W,H,st.cut,st.gap),per=L.pts.length,n=queue.length,pages=Math.ceil(n/per),rest=n%per;
   $('qn').textContent=n;$('qbar').style.width=(n?((rest||per)/per*100):0)+'%';
-  $('qinfo').textContent=!n?`A full page holds ${per}.`:rest?`${pages} page${pages>1?'s':''} · ${per-rest} more fill${per-rest===1?'s':''} the last page (${per} per page).`:`${pages} full page${pages>1?'s':''} (${per} per page).`;
-  $('make').disabled=!n||busy;$('orderBtn').disabled=!n||busy;$('clear').disabled=!n;$('clear').textContent='Clear queue';clearArm=false;
+  $('qinfo').textContent=!n?T('fullPageHolds',per):rest?T('pagesPartial',pages,per-rest,per):T('pagesFull',pages,per);
+  $('make').disabled=!n||busy;$('orderBtn').disabled=!n||busy;$('clear').disabled=!n;$('clear').textContent=T('clearQueue');clearArm=false;
   const q=$('queue');q.innerHTML='';
-  queue.forEach((it,i)=>{const d=document.createElement('div');d.className='qi';const im=document.createElement('img');im.src=it.img.src;im.alt=`Pin ${i+1}`;
-    const b=document.createElement('button');b.textContent='×';b.setAttribute('aria-label',`Remove pin ${i+1}`);
+  queue.forEach((it,i)=>{const d=document.createElement('div');d.className='qi';const im=document.createElement('img');im.src=it.img.src;im.alt=T('pinN',i+1);
+    const b=document.createElement('button');b.textContent='×';b.setAttribute('aria-label',T('removePinN',i+1));
     b.onclick=async()=>{queue.splice(queue.indexOf(it),1);await dbDo('readwrite',s=>s.delete(it.id));renderQueue();};d.append(im,b);q.appendChild(d);});
   const strip=$('strip');strip.innerHTML='';const PX=180/W;
   for(let p=0;p<pages;p++){const cv=document.createElement('canvas');cv.width=Math.round(W*PX*2);cv.height=Math.round(H*PX*2);const x=cv.getContext('2d'),k=PX*2;
@@ -345,32 +346,32 @@ function renderQueue(){const[W,H]=PAPER[st.paper],L=layout(W,H,st.cut,st.gap),pe
     L.pts.forEach((pt,i)=>{const it=queue[p*per+i];if(!it)return;x.save();x.beginPath();x.arc(pt.x*k,pt.y*k,st.cut/2*k,0,6.2832);x.clip();
       x.drawImage(renderPin(it,160),(pt.x-st.cut/2)*k,(pt.y-st.cut/2)*k,st.cut*k,st.cut*k);x.restore();
       x.beginPath();x.arc(pt.x*k,pt.y*k,st.cut/2*k,0,6.2832);x.setLineDash([3,2]);x.strokeStyle='#777';x.lineWidth=1;x.stroke();});
-    const f=document.createElement('figure');f.appendChild(cv);const fc=document.createElement('figcaption');fc.textContent=`Page ${p+1}`;f.appendChild(fc);strip.appendChild(f);}
-  if(!pages)strip.innerHTML='<p class="note">Add pins to the queue to see the pages.</p>';}
+    const f=document.createElement('figure');f.appendChild(cv);const fc=document.createElement('figcaption');fc.textContent=T('pageN',p+1);f.appendChild(fc);strip.appendChild(f);}
+  if(!pages){const pn=document.createElement('p');pn.className='note';pn.textContent=T('addPinsToSee');strip.appendChild(pn);}}
 let clearArm=false;
-$('clear').onclick=async e=>{if(!clearArm){clearArm=true;e.currentTarget.textContent='Tap again to clear all';return;}
-  for(const it of queue)await dbDo('readwrite',s=>s.delete(it.id));queue=[];renderQueue();$('msg').textContent='Queue cleared.';};
+$('clear').onclick=async e=>{if(!clearArm){clearArm=true;e.currentTarget.textContent=T('clearAgain');return;}
+  for(const it of queue)await dbDo('readwrite',s=>s.delete(it.id));queue=[];renderQueue();$('msg').textContent=T('queueCleared');};
 
 /* ---------- PDF ---------- */
-$('make').onclick=async()=>{const btn=$('make');if(!window.jspdf){$('msg').textContent='The PDF maker could not load. Reload the page.';return;}
-  btn.disabled=true;btn.textContent='Making PDF…';await new Promise(r=>setTimeout(r,30));
+$('make').onclick=async()=>{const btn=$('make');if(!window.jspdf){$('msg').textContent=T('pdfCantLoad');return;}
+  btn.disabled=true;btn.textContent=T('makingPdf');await new Promise(r=>setTimeout(r,30));
   try{const[W,H]=PAPER[st.paper],L=layout(W,H,st.cut,st.gap),per=L.pts.length;
     const doc=new jspdf.jsPDF({unit:'mm',format:[W,H]});const P=Math.round(st.cut/25.4*300);
     for(let n=0;n<queue.length;n++){const k=n%per;if(n&&!k)doc.addPage([W,H]);const pt=L.pts[k];
       doc.saveGraphicsState();doc.circle(pt.x,pt.y,st.cut/2,null);doc.clip();doc.discardPath();
       doc.addImage(renderPin(queue[n],P).toDataURL('image/jpeg',.92),'JPEG',pt.x-st.cut/2,pt.y-st.cut/2,st.cut,st.cut);doc.restoreGraphicsState();
       doc.setLineDashPattern([1.2,.8],0);doc.setDrawColor(90);doc.setLineWidth(.2);doc.circle(pt.x,pt.y,st.cut/2,'S');doc.setLineDashPattern([],0);
-      btn.textContent=`Making PDF… ${n+1}/${queue.length}`;await tick();}
+      btn.textContent=T('makingPdfN',n+1,queue.length);await tick();}
     doc.setPage(1);const low=Math.max(...L.pts.map(p=>p.y))+st.cut/2;
     const x0=8,y0=H-4;doc.setDrawColor(0);doc.setLineWidth(.2);doc.line(x0,y0,x0+50.8,y0);for(let t=0;t<=8;t++)doc.line(x0+t*6.35,y0,x0+t*6.35,y0-(t%4?1:2));
-    doc.setFontSize(6);doc.setTextColor(90);[`Cut on dashed line (${st.cut} mm) for a ${st.size} mm button.`,'Print at 100% / "Actual size".','Ruler should be exactly 2 in.'].forEach((s,j)=>doc.text(s,x0,y0-4-j*3));
+    doc.setFontSize(6);doc.setTextColor(90);[T('pdfCut',st.cut,st.size),T('pdfActual'),T('pdfRuler')].forEach((s,j)=>doc.text(s,x0,y0-4-j*3));
     const blob=doc.output('blob'),name=`mprint-${new Date().toLocaleDateString('sv-SE')}-${queue.length}pins.pdf`;
     const file=new File([blob],name,{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[file]})&&matchMedia('(pointer:coarse)').matches){await navigator.share({files:[file],title:name});}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);}
-    $('msg').textContent=`Made ${name}. Printed them? Tap "Clear queue".`;}
-  catch(err){const c=err&&err.code;$('msg').textContent=err&&err.name==='AbortError'?'Sharing cancelled.':'Something went wrong making the PDF. Try again.';}
-  finally{btn.disabled=false;btn.textContent='Make PDF';}};
+    $('msg').textContent=T('pdfMade',name);}
+  catch(err){const c=err&&err.code;$('msg').textContent=err&&err.name==='AbortError'?T('sharingCancelled'):T('pdfFailed');}
+  finally{btn.disabled=false;btn.textContent=T('makePdf');}};
 
 /* ---------- order from Marilyn: send the queue to the pin shop ---------- */
 const API=new URLSearchParams(location.search).get('api')||'https://labsapi-hmeva5cfhdfkejhz.westeurope-01.azurewebsites.net/api/pinshop';
@@ -378,26 +379,26 @@ const orderLink=k=>{const u=new URL('order/',location.href);u.search='';u.search
 const loadOrders=()=>{try{const v=JSON.parse(localStorage.getItem('mprint-orders')||'[]');return Array.isArray(v)?v:[];}catch(e){return[]}};
 function renderOrders(){const l=loadOrders(),ul=$('olist');ul.innerHTML='';$('olistBox').hidden=!l.length;
   l.slice().reverse().forEach(o=>{const li=document.createElement('li'),a=document.createElement('a');a.href=orderLink(o.statusKey);
-    a.textContent=`Order ${o.orderId} · ${o.pins} pin${o.pins===1?'':'s'} · ${new Date(o.at).toLocaleDateString('sv-SE')}`;li.appendChild(a);ul.appendChild(li);});}
+    a.textContent=T('orderRow',o.orderId,o.pins,new Date(o.at).toLocaleDateString('sv-SE'));li.appendChild(a);ul.appendChild(li);});}
 const toJpeg=it=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,512,512);x.imageSmoothingQuality='high';x.drawImage(it.img,0,0,512,512);return c.toDataURL('image/jpeg',.85);};
 const omsg=(t,bad)=>{$('omsg').textContent=t||'';$('omsg').className=bad?'msg bad':'msg';};
 try{$('oname').value=localStorage.getItem('mprint-name')||''}catch(e){}
 const showForm=on=>{$('oform').hidden=!on;$('odone').hidden=on;};
 $('oagain').onclick=()=>{showForm(true);omsg('');$('onote').focus();};
 $('orderBtn').onclick=()=>{const b=$('orderBox');b.hidden=!b.hidden;$('orderBtn').setAttribute('aria-expanded',!b.hidden);if(!b.hidden)$('oname').focus();};
-$('osend').onclick=async()=>{const btn=$('osend');if(!queue.length){omsg('Pick at least one pin first',true);return;}
-  btn.disabled=true;omsg('Sending…');await tick();
+$('osend').onclick=async()=>{const btn=$('osend');if(!queue.length){omsg(T('pickOnePin'),true);return;}
+  btn.disabled=true;omsg(T('sending'));await tick();
   try{const pins=queue.map(toJpeg);
     const r=await fetch(API+'/orders',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({customer:$('oname').value.trim(),note:$('onote').value.trim()||undefined,pins})});
     let b={};try{b=await r.json()}catch(e){}
-    if(!r.ok||!b.statusKey){omsg(b.reason||'That did not work. Try again.',true);}
+    if(!r.ok||!b.statusKey){omsg(b.reason?T.api(b.reason):T('orderFailed'),true);}
     else{const o=loadOrders();o.push({orderId:b.orderId,statusKey:b.statusKey,pins:pins.length,at:Date.now()});
       try{localStorage.setItem('mprint-orders',JSON.stringify(o))}catch(e){}
       const link=orderLink(b.statusKey);$('olink').value=link;$('oopen').href=link;try{localStorage.setItem('mprint-name',$('oname').value.trim())}catch(e){}
       $('onote').value='';showForm(false);omsg('');renderOrders();$('odone').scrollIntoView({block:'nearest'});}}
-  catch(e){omsg("Can't reach the shop right now. Try again in a bit.",true);}
+  catch(e){omsg(T('cantReachLater'),true);}
   btn.disabled=false;};
-$('ocopy').onclick=async()=>{const i=$('olink');i.select();try{await navigator.clipboard.writeText(i.value);$('ocopy').textContent='Copied!';}catch(e){document.execCommand&&document.execCommand('copy');$('ocopy').textContent='Copied!';}setTimeout(()=>$('ocopy').textContent='Copy',1800);};
+$('ocopy').onclick=async()=>{const i=$('olink');i.select();try{await navigator.clipboard.writeText(i.value);$('ocopy').textContent=T('copied');}catch(e){document.execCommand&&document.execCommand('copy');$('ocopy').textContent=T('copied');}setTimeout(()=>$('ocopy').textContent=T('copy'),1800);};
 renderOrders();
 
 /* ---------- settings ---------- */
@@ -419,9 +420,9 @@ syncUI();
     x.fillStyle='#fff';for(const e of[-1,1]){x.beginPath();x.arc(cx+e*28,cy-12,17,0,6.2832);x.fill();}
     x.fillStyle='#222';for(const e of[-1,1]){x.beginPath();x.arc(cx+e*28+(i%3-1)*5,cy-10,8,0,6.2832);x.fill();}
     x.beginPath();x.lineWidth=5;x.strokeStyle='#222';i%2?x.arc(cx,cy+18,22,.2,2.94):x.arc(cx,cy+44,18,3.6,5.8);x.stroke();}
-  x.fillStyle='#6f6274';x.font='600 22px Nunito,sans-serif';x.textAlign='center';x.fillText('Sample sheet: tap "+ Add pictures" to use your own',380,560);
-  const img=await loadImg(c.toDataURL('image/png'));await addSheet(img,'Sample');
-  $('msg').textContent=queue.length?`${queue.length} pin${queue.length>1?'s':''} waiting in the queue.`:'This is a sample sheet. Add your own pictures to start.';
+  x.fillStyle='#6f6274';x.font='600 22px Nunito,sans-serif';x.textAlign='center';x.fillText(T('sampleCanvas'),380,560);
+  const img=await loadImg(c.toDataURL('image/png'));await addSheet(img,T('sampleName'));
+  $('msg').textContent=queue.length?T('pinsWaiting',queue.length):T('sampleHint');
   sess();
 })();
 }

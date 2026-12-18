@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Marilyn's desk · Mprint</title>
+<title data-i18n="titleDesk">Marilyn's desk · Mprint</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -38,21 +38,22 @@ input,textarea{min-height:44px;border:2px solid var(--line);border-radius:10px;p
 .warn{background:var(--sun);color:#221a26;border-radius:10px;padding:8px 12px;margin:0;font-weight:700}
 .done{opacity:.75}
 </style></head><body>
-<header class="top"><h1><span>M</span>arilyn's desk</h1></header>
+<header class="top"><h1><span>M</span><span data-i18n="deskTitleRest" style="color:inherit">arilyn's desk</span></h1></header>
 <main id="main">
- <p class="msg" id="gate" hidden>This desk opens with Marilyn's private link. Ask for it again if it got lost.</p>
+ <p class="msg" id="gate" hidden data-i18n="gate">This desk opens with Marilyn's private link. Ask for it again if it got lost.</p>
  <div class="mat" id="desk" hidden>
-  <section class="card" aria-label="Shop money"><h2>Shop money</h2>
-   <div class="money"><div><b id="earned">0 kr</b><span>Earned</span></div><div><b id="owed">0 kr</b><span>Still to pay</span></div><div><b id="sold">0</b><span>Pins sold</span></div></div>
+  <section class="card" aria-label="Shop money" data-i18n-attr="aria-label:shopMoney"><h2 data-i18n="shopMoney">Shop money</h2>
+   <div class="money"><div><b id="earned">0 kr</b><span data-i18n="earned">Earned</span></div><div><b id="owed">0 kr</b><span data-i18n="stillToPay">Still to pay</span></div><div><b id="sold">0</b><span data-i18n="pinsSold">Pins sold</span></div></div>
   </section>
   <section class="card" aria-label="Swish"><h2>Swish</h2>
-   <p class="warn" id="noswish" hidden>Set your Swish number first, so they can pay.</p>
-   <div class="row"><input id="snum" inputmode="tel" placeholder="Swish number" aria-label="Swish number"><input id="sname" placeholder="Name on Swish" aria-label="Name on Swish"><button class="btn pri" id="ssave">Save Swish</button></div>
+   <p class="warn" id="noswish" hidden data-i18n="noSwish">Set your Swish number first, so they can pay.</p>
+   <div class="row"><input id="snum" inputmode="tel" placeholder="Swish number" aria-label="Swish number" data-i18n-attr="placeholder:swishNumber;aria-label:swishNumber"><input id="sname" placeholder="Name on Swish" aria-label="Name on Swish" data-i18n-attr="placeholder:swishName;aria-label:swishName"><button class="btn pri" id="ssave" data-i18n="saveSwish">Save Swish</button></div>
    <p class="msg" id="smsg"></p>
   </section>
-  <section aria-label="Orders" style="display:grid;gap:14px"><h2 id="oh">Orders</h2><div id="list" style="display:grid;gap:14px"></div></section>
+  <section aria-label="Orders" data-i18n-attr="aria-label:ordersLabel" style="display:grid;gap:14px"><h2 id="oh" data-i18n="orders">Orders</h2><div id="list" style="display:grid;gap:14px"></div></section>
   <p class="msg" id="msg"></p>
  </div>
 </main>
+<script src="../i18n.js"></script>
 <script src="desk.js"></script>
 </body></html>

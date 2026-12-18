@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>My pin order · Mprint</title>
+<title data-i18n="titleOrder">My pin order · Mprint</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -32,15 +32,16 @@ main{max-width:640px;padding:10px max(4vw,16px) 40px;margin:0 auto 0 0}
 .small{font-size:14px;color:var(--mut);margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header class="top"><h1><span>M</span>print</h1><a href="../">Make more pins</a></header>
+<header class="top"><h1><span>M</span>print</h1><a href="../" data-i18n="backToMaker">Make more pins</a></header>
 <main><div class="mat"><section class="slip" aria-live="polite" id="slip">
- <p class="who" id="who">Looking for your order…</p>
+ <p class="who" id="who" data-i18n="orderLooking">Looking for your order…</p>
  <p class="status" id="status"></p>
  <div class="pins" id="pins"></div>
- <a class="go" id="swish" hidden>Pay with Swish</a>
- <button class="go alt" id="paid" hidden>I've paid</button>
+ <a class="go" id="swish" hidden data-i18n="swishPay">Pay with Swish</a>
+ <button class="go alt" id="paid" hidden data-i18n="iPaid">I've paid</button>
  <p class="msg" id="msg"></p>
- <p class="small">Marilyn sees your first name, your note and these pins. They're deleted 30 days after you get your pins. Keep this link private: it is the only way to see this order.</p>
+ <p class="small" data-i18n="orderPrivacy2">Marilyn sees your first name, your note and these pins. They're deleted 30 days after you get your pins. Keep this link private: it is the only way to see this order.</p>
 </section></div></main>
+<script src="../i18n.js"></script>
 <script src="order.js"></script>
 </body></html>
