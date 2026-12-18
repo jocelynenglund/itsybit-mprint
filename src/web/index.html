@@ -171,6 +171,30 @@ async function enhance(c){const s=await sess(),w=c.width,h=c.height,d=c.getConte
   x.putImageData(id,0,0);return oc;}
 
 /* ---------- circle detection: gradient-direction Hough + outline trim ---------- */
+// Tiles: solid shapes that stand out from the sheet's background (square or round stickers, cards).
+// Each gets the biggest circle that fits inside it. d = RGBA bytes, w×h. Returns [{x,y,r}] in these pixels.
+function findTiles(d,w,h){
+  const px=(X,Y)=>{const i=(Y*w+X)*4;return[d[i],d[i+1],d[i+2]];};
+  const bg=[0,0,0];let n=0;
+  for(const[X0,Y0]of[[0,0],[w-3,0],[0,h-3],[w-3,h-3]])for(let j=0;j<3;j++)for(let k=0;k<3;k++){const p=px(X0+k,Y0+j);bg[0]+=p[0];bg[1]+=p[1];bg[2]+=p[2];n++;}
+  bg[0]/=n;bg[1]/=n;bg[2]/=n;
+  const mask=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++){const a=d[i*4]-bg[0],b=d[i*4+1]-bg[1],c=d[i*4+2]-bg[2];mask[i]=a*a+b*b+c*c>45*45?1:0;}
+  const seen=new Uint8Array(w*h),comps=[],stack=[];
+  for(let s0=0;s0<w*h;s0++){if(!mask[s0]||seen[s0])continue;
+    let x0=w,y0=h,x1=0,y1=0,cnt=0;stack.push(s0);seen[s0]=1;
+    while(stack.length){const i=stack.pop(),X=i%w,Y=(i-X)/w;cnt++;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;
+      for(const j of[X>0?i-1:-1,X<w-1?i+1:-1,Y>0?i-w:-1,Y<h-1?i+w:-1])if(j>=0&&mask[j]&&!seen[j]){seen[j]=1;stack.push(j);}}
+    comps.push({x0,y0,x1,y1,cnt});}
+  const m=Math.min(w,h);
+  let t=comps.map(c=>({bw:c.x1-c.x0+1,bh:c.y1-c.y0+1,...c})).filter(c=>
+    Math.min(c.bw,c.bh)>=m*.05&&Math.max(c.bw,c.bh)/Math.min(c.bw,c.bh)<=1.6&&c.cnt/(c.bw*c.bh)>=.55&&!(c.bw>w*.9&&c.bh>h*.9))
+    .map(c=>({x:(c.x0+c.x1+1)/2,y:(c.y0+c.y1+1)/2,r:Math.min(c.bw,c.bh)/2}));
+  const med=t.map(c=>c.r).sort((a,b)=>a-b)[t.length>>1];
+  return t.filter(c=>c.r>med*.7&&c.r<med*1.4);
+}
+// A circle that hangs well off the picture can't be a design on the sheet.
+const onSheet=(c,w,h)=>c.x-c.r>-c.r*.1&&c.y-c.r>-c.r*.1&&c.x+c.r<w+c.r*.1&&c.y+c.r<h+c.r*.1;
 function detect(img){
   const s=Math.min(1,800/Math.max(img.width,img.height)),w=Math.round(img.width*s),h=Math.round(img.height*s);
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});
@@ -208,8 +232,10 @@ function detect(img){
     let ri=c.r,hit=false;for(let rr=c.r+3;rr>=c.r-3;rr--)if(dark(rr)>.7){hit=true;break;}
     if(hit){const lim=c.r*.9;ri=c.r+3;while(ri>lim&&dark(ri)<=.7)ri--;while(ri>lim&&dark(ri)>.7)ri--;ri=Math.max(lim,ri-1);}
     c.r=ri;}
-  const med=keep.map(c=>c.r).sort((a,b)=>a-b)[keep.length>>1]||m*.1;
-  let fin=keep.filter(c=>c.r>med*.7&&c.r<med*1.4).map(c=>({x:c.x/s,y:c.y/s,r:c.r/s,on:true}));
+  const kept=keep.filter(c=>onSheet(c,w,h));
+  const med=kept.map(c=>c.r).sort((a,b)=>a-b)[kept.length>>1]||m*.1;
+  let fin=kept.filter(c=>c.r>med*.7&&c.r<med*1.4).map(c=>({x:c.x/s,y:c.y/s,r:c.r/s,on:true}));
+  const T=findTiles(d,w,h);if(T.length>fin.length)fin=T.map(c=>({x:c.x/s,y:c.y/s,r:c.r/s,on:true}));
   if(!fin.length)fin=[{x:img.width/2,y:img.height/2,r:Math.min(img.width,img.height)/2,on:true}];
   return sortRows(fin);
 }
