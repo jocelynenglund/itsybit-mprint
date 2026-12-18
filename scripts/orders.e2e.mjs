@@ -70,7 +70,9 @@ try {
   assert.ok(stored[0].orderId.startsWith("o-") && stored[0].statusKey);
   assert.equal(await shop.locator("#olist a").count(), 1);
   // tap targets
-  for (const sel of ["#orderBtn", "#osend", "#ocopy", "#oopen"]) assert.ok((await shop.locator(sel).boundingBox()).height >= 44, sel + " is under 44 px");
+  assert.equal(await shop.locator("#osend").isVisible(), false, "the form hides once the order is sent");
+  assert.equal(await shop.inputValue("#onote"), "", "the note is cleared");
+  for (const sel of ["#orderBtn", "#oagain", "#ocopy", "#oopen"]) assert.ok((await shop.locator(sel).boundingBox()).height >= 44, sel + " is under 44 px");
 
   const order = await ctx.newPage();
   await order.goto(link);
