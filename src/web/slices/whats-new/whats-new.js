@@ -22,7 +22,7 @@
   function fmtDate(iso) {
     const d = new Date(iso + "T00:00:00");
     if (isNaN(d)) return iso;
-    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    return d.toLocaleDateString(window.T && T.lang === "sv" ? "sv-SE" : "en-US", { month: "short", day: "numeric" });
   }
 
   function mount(items) {
@@ -34,9 +34,9 @@
     let panel = null;
 
     const dot = UI.el("span", { class: "wn-pill__dot", "aria-hidden": "true" });
-    const pill = UI.el("button", { type: "button", class: "wn-pill", "aria-label": "What's new" }, [
+    const pill = UI.el("button", { type: "button", class: "wn-pill", "aria-label": T("whatsNew") }, [
       UI.el("span", { class: "wn-pill__spark", "aria-hidden": "true" }, "✨"),
-      UI.el("span", { class: "wn-pill__label" }, "What's new"),
+      UI.el("span", { class: "wn-pill__label" }, T("whatsNew")),
       dot,
     ]);
 
@@ -60,8 +60,8 @@
         scrim,
         UI.el("div", { class: "wn-panel__sheet" }, [
           UI.el("div", { class: "wn-panel__head" }, [
-            UI.el("span", { class: "wn-panel__title serif" }, "What's new"),
-            UI.el("button", { type: "button", class: "wn-panel__x", "aria-label": "Close", onclick: close }, "✕"),
+            UI.el("span", { class: "wn-panel__title serif" }, T("whatsNew")),
+            UI.el("button", { type: "button", class: "wn-panel__x", "aria-label": T("close"), onclick: close }, "✕"),
           ]),
           UI.el("div", { class: "wn-panel__list" }, items.map((it) =>
             UI.el("div", { class: "wn-item" }, [

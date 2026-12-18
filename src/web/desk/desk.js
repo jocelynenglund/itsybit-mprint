@@ -27,33 +27,33 @@
 
   async function act(path, body, fail) {
     const r = await call("POST", path, body);
-    if (!r.ok) { say(r.body.reason || "That didn't work. Try again.", true); return false; }
+    if (!r.ok) { say(r.body.reason ? T.api(r.body.reason) : T("didntWork"), true); return false; }
     say(""); await refresh(true); return true;
   }
 
   function card(r) {
     const c = el("article", "card" + (/^(Done|Said no)/.test(r.step) ? " done" : ""));
     c.dataset.order = r.orderId;
-    c.append(el("h3", "", `${r.customer} · ${r.pins} pin${r.pins === 1 ? "" : "s"}`));
-    c.append(el("p", "who", `Order ${r.orderId}${r.note ? " · Note: " + r.note : ""}`));
+    c.append(el("h3", "", T("deskCardTitle", r.customer, r.pins)));
+    c.append(el("p", "who", T("deskOrder", r.orderId, r.note)));
     const pins = el("div", "pins"); c.append(pins);
-    (r.pinUrls || []).forEach(async (u, i) => { const src = await pic(u); if (!src) return; const im = el("img"); im.src = src; im.alt = `Pin ${i + 1}`; pins.append(im); });
+    (r.pinUrls || []).forEach(async (u, i) => { const src = await pic(u); if (!src) return; const im = el("img"); im.src = src; im.alt = T("pinN", i + 1); pins.append(im); });
     const s = r.step, open = !/^(Done|Said no)/.test(s);
-    c.append(el("p", "step" + (open ? " act" : ""), s));
+    c.append(el("p", "step" + (open ? " act" : ""), T.api(s)));   // shown translated; actions below match the English text
     const row = el("div", "row"); const btn = (t, cls, fn) => { const b = el("button", "btn " + cls, t); b.onclick = async () => { b.disabled = true; await fn(); b.disabled = false; }; row.append(b); return b; };
     const base = "/owner/orders/" + encodeURIComponent(r.orderId);
     if (s.startsWith("New")) {
-      const price = el("input"); price.type = "number"; price.min = 1; price.max = 2000; price.placeholder = "Price in kr"; price.setAttribute("aria-label", "Price in kr"); price.inputMode = "numeric";
-      const why = el("input"); why.placeholder = "Why not? (they will read it)"; why.setAttribute("aria-label", "Reason for saying no");
+      const price = el("input"); price.type = "number"; price.min = 1; price.max = 2000; price.placeholder = T("priceKr"); price.setAttribute("aria-label", T("priceKr")); price.inputMode = "numeric";
+      const why = el("input"); why.placeholder = T("whyNot"); why.setAttribute("aria-label", T("reasonNo"));
       const r1 = el("div", "row"), r2 = el("div", "row");
-      const yes = el("button", "btn pri", "Say yes"); yes.onclick = async () => { yes.disabled = true; await act(base + "/confirm", { priceKr: Number(price.value) }); yes.disabled = false; };
-      const no = el("button", "btn", "Say no"); no.onclick = async () => { no.disabled = true; await act(base + "/decline", { reason: why.value }); no.disabled = false; };
+      const yes = el("button", "btn pri", T("sayYes")); yes.onclick = async () => { yes.disabled = true; await act(base + "/confirm", { priceKr: Number(price.value) }); yes.disabled = false; };
+      const no = el("button", "btn", T("sayNo")); no.onclick = async () => { no.disabled = true; await act(base + "/decline", { reason: why.value }); no.disabled = false; };
       r1.append(price, yes); r2.append(why, no); c.append(r1, r2);
     } else if (s.startsWith("Waiting for them to pay") || s.includes("says they paid")) {
-      btn("Mark paid: Swish", "pri", () => act(base + "/paid", { how: "Swish" }));
-      btn("Mark paid: cash", "", () => act(base + "/paid", { how: "cash" }));
-    } else if (s.startsWith("Paid")) btn("Mark pins made", "pri", () => act(base + "/made"));
-    else if (s.startsWith("Made")) btn("Hand over", "sun", () => act(base + "/handover"));
+      btn(T("markPaidSwish"), "pri", () => act(base + "/paid", { how: "Swish" }));
+      btn(T("markPaidCash"), "", () => act(base + "/paid", { how: "cash" }));
+    } else if (s.startsWith("Paid")) btn(T("markMade"), "pri", () => act(base + "/made"));
+    else if (s.startsWith("Made")) btn(T("handOver"), "sun", () => act(base + "/handover"));
     if (row.children.length) c.append(row);
     return c;
   }
@@ -65,26 +65,26 @@
       const [inb, money] = await Promise.all([call("GET", "/owner/inbox"), call("GET", "/owner/money")]);
       if (inb.code === 403 || money.code === 403) {
         $("desk").hidden = true; $("gate").hidden = false;
-        $("gate").textContent = (inb.body.reason || "Only Marilyn can do that") + ". Open your private desk link again.";
+        $("gate").textContent = T("gateAgain", T.api(inb.body.reason || "Only Marilyn can do that"));
         try { localStorage.removeItem("mprint-owner"); } catch (e) {} return;
       }
       if (!inb.ok || !money.ok) throw new Error();
-      $("earned").textContent = money.body.earnedKr + " kr"; $("owed").textContent = money.body.owedKr + " kr"; $("sold").textContent = money.body.pinsSold;
+      $("earned").textContent = money.body.earnedKr + " " + T("kr"); $("owed").textContent = money.body.owedKr + " " + T("kr"); $("sold").textContent = money.body.pinsSold;
       $("noswish").hidden = !!inb.body.swishSet;
       const sig = JSON.stringify(inb.body.rows);
       if (force || sig !== lastSig) {
         lastSig = sig; const list = $("list"); list.innerHTML = "";
         const rows = inb.body.rows || [];
-        $("oh").textContent = rows.length ? "Orders" : "No orders yet";
+        $("oh").textContent = rows.length ? T("orders") : T("noOrders");
         rows.forEach((r) => list.append(card(r)));
       }
-    } catch (e) { say("Can't reach the shop right now. Trying again soon.", true); }
+    } catch (e) { say(T("cantReachTrying"), true); }
   }
 
   $("ssave").onclick = async () => {
     const b = $("ssave"); b.disabled = true;
     const r = await call("PUT", "/owner/swish", { number: $("snum").value, name: $("sname").value });
-    const m = $("smsg"); m.textContent = r.ok ? "Saved." : (r.body.reason || "That didn't work. Try again."); m.className = r.ok ? "msg" : "msg err";
+    const m = $("smsg"); m.textContent = r.ok ? T("saved") : (r.body.reason ? T.api(r.body.reason) : T("didntWork")); m.className = r.ok ? "msg" : "msg err";
     b.disabled = false; if (r.ok) { $("snum").value = ""; refresh(true); }
   };
 

@@ -1,0 +1,388 @@
+// Swedish and English for every visible string in Mprint (pin maker, order page, Marilyn's desk).
+// Language: localStorage "mprint-lang", else Swedish when the browser is Swedish, else English.
+// Pages call T("key", ...args). Static markup uses data-i18n, data-i18n-html and data-i18n-attr="attr:key;attr:key".
+// T.api(text) translates the fixed English texts the PinShop API sends (refusals, order status, desk steps).
+// Logic that decides what to do must keep reading the ORIGINAL English API text; only show T.api(text).
+(function () {
+  const stored = (() => { try { return localStorage.getItem("mprint-lang"); } catch (e) { return null; } })();
+  const lang = stored === "sv" || stored === "en" ? stored : /^sv\b/i.test(navigator.language || "") ? "sv" : "en";
+  const plural = (n, one, many) => (n === 1 ? one : many);
+
+  const en = {
+    titleMaker: "Mprint",
+    titleOrder: "My pin order · Mprint",
+    titleDesk: "Marilyn's desk · Mprint",
+    metaDescription: "Make button pins: add a sheet of designs, pick your pins, print a page at actual size.",
+    langLabel: "Language",
+    langSv: "Swedish",
+    langEn: "English",
+    intro: "Add a sheet or single pictures, tap the pins you want, put them in the queue, then print a page when it's full.",
+    homePrint: "At home? Print on the studio printer",
+    homeNote: "Home wifi only. Away from home, make a PDF here.",
+    sheetLabel: "Sheet",
+    addPictures: "+ Add pictures",
+    loading: "Loading…",
+    addToQueue: "Add to queue",
+    addNToQueue: (n) => `Add ${n} to queue`,
+    all: "All",
+    none: "None",
+    fixCircles: "Fix circles",
+    removeSheet: "Remove sheet",
+    trimEdge: "Trim edge",
+    trimNote: "(minus zooms out, for words that run to the edge)",
+    hint: "Tap a circle to pick or skip it. Pink ones go in the queue.",
+    hintFix: "Fix mode: tap a missed design to add a circle there, tap a wrong circle to remove it. Tap \"Fix circles\" again when done.",
+    emptyStage: "Add a sheet of pin designs or single pictures.",
+    printQueueLabel: "Print queue",
+    printQueue: "Print queue",
+    pinsWord: "pins",
+    fullPageHolds: (n) => `A full page holds ${n}.`,
+    pagesPartial: (pages, more, per) => `${pages} ${plural(pages, "page", "pages")} · ${more} more ${plural(more, "fills", "fill")} the last page (${per} per page).`,
+    pagesFull: (pages, per) => `${pages} full ${plural(pages, "page", "pages")} (${per} per page).`,
+    makePdf: "Make PDF",
+    makingPdf: "Making PDF…",
+    makingPdfN: (n, total) => `Making PDF… ${n}/${total}`,
+    clearQueue: "Clear queue",
+    clearAgain: "Tap again to clear all",
+    queueCleared: "Queue cleared.",
+    orderFromMarilyn: "Order from Marilyn",
+    yourName: "Your first name",
+    noteLabel: "Note for Marilyn (if you like)",
+    orderPrivacy: "Marilyn sees your first name, your note and these pins. They're deleted 30 days after you get your pins.",
+    sendOrder: "Send my order",
+    sentBold: "Sent!",
+    sentRest: "This is your private link. Keep it: it shows what Marilyn says.",
+    privateLink: "Your private order link",
+    copy: "Copy",
+    copied: "Copied!",
+    open: "Open",
+    makeAnother: "Make another order",
+    yourOrders: "Your orders",
+    orderRow: (id, pins, date) => `Order ${id} · ${pins} ${plural(pins, "pin", "pins")} · ${date}`,
+    pickOnePin: "Pick at least one pin first",
+    sending: "Sending…",
+    orderFailed: "That did not work. Try again.",
+    cantReachLater: "Can't reach the shop right now. Try again in a bit.",
+    pressSettings: "Press settings",
+    buttonSize: "Button size",
+    size58: "58 mm (2.28\") – VEVOR large",
+    paperCircle: "Paper circle (mm)",
+    paper: "Paper",
+    paperLetter: "US Letter",
+    gapBetween: "Gap between circles:",
+    mmUnit: "mm",
+    paperCircleNote: "The paper circle is bigger than the button because its edge folds behind the pin.",
+    previewLabel: "Print preview",
+    previewTitle: "Print preview",
+    previewNote: "Print at <b>100% / \"Actual size\"</b>, never \"Fit to page\". The 2-inch ruler on page 1 checks the scale. Cut on the dashed lines.",
+    pageN: (n) => `Page ${n}`,
+    addPinsToSee: "Add pins to the queue to see the pages.",
+    pinN: (n) => `Pin ${n}`,
+    removePinN: (n) => `Remove pin ${n}`,
+    findingCircles: (name) => `Finding circles on ${name}…`,
+    foundCircles: (n, name) => `Found ${n} ${plural(n, "circle", "circles")} on ${name}.`,
+    cantOpen: (name) => `Couldn't open ${name}. Try a JPG or PNG screenshot.`,
+    defaultPicture: "Picture",
+    sampleName: "Sample",
+    enhancing: (i, n) => `Enhancing ${i} of ${n}…`,
+    addedN: (n) => `Added ${n} to the queue.`,
+    addedNoAi: (n) => `Added ${n} to the queue (without AI sharpening; it couldn't start on this device).`,
+    pdfCantLoad: "The PDF maker could not load. Reload the page.",
+    pdfMade: (name) => `Made ${name}. Printed them? Tap "Clear queue".`,
+    sharingCancelled: "Sharing cancelled.",
+    pdfFailed: "Something went wrong making the PDF. Try again.",
+    pdfCut: (cut, size) => `Cut on dashed line (${cut} mm) for a ${size} mm button.`,
+    pdfActual: "Print at 100% / \"Actual size\".",
+    pdfRuler: "Ruler should be exactly 2 in.",
+    sampleCanvas: "Sample sheet: tap \"+ Add pictures\" to use your own",
+    pinsWaiting: (n) => `${n} ${plural(n, "pin", "pins")} waiting in the queue.`,
+    sampleHint: "This is a sample sheet. Add your own pictures to start.",
+    // whats-new
+    whatsNew: "What's new",
+    close: "Close",
+    // order page
+    backToMaker: "Make more pins",
+    orderLooking: "Looking for your order…",
+    swishPay: "Pay with Swish",
+    iPaid: "I've paid",
+    orderPrivacy2: "Marilyn sees your first name, your note and these pins. They're deleted 30 days after you get your pins. Keep this link private: it is the only way to see this order.",
+    orderWho: (id, customer, pins) => `Order ${id} for ${customer} · ${pins} ${plural(pins, "pin", "pins")}`,
+    needLink: "This page needs the link Mprint gave you after you sent your order.",
+    cantFindOrder: "We can't find this order.",
+    checkLink: "Check that the whole link was copied.",
+    cantReachTrying: "Can't reach the shop right now. Trying again soon.",
+    didntWork: "That didn't work. Try again.",
+    thanksCheck: "Thank you! Marilyn will check.",
+    cantReachTry: "Can't reach the shop right now. Try again.",
+    // desk
+    deskTitleRest: "arilyn's desk",
+    gate: "This desk opens with Marilyn's private link. Ask for it again if it got lost.",
+    gateAgain: (reason) => `${reason}. Open your private desk link again.`,
+    shopMoney: "Shop money",
+    earned: "Earned",
+    stillToPay: "Still to pay",
+    pinsSold: "Pins sold",
+    swish: "Swish",
+    noSwish: "Set your Swish number first, so they can pay.",
+    swishNumber: "Swish number",
+    swishName: "Name on Swish",
+    saveSwish: "Save Swish",
+    saved: "Saved.",
+    ordersLabel: "Orders",
+    orders: "Orders",
+    noOrders: "No orders yet",
+    deskOrder: (id, note) => `Order ${id}${note ? " · Note: " + note : ""}`,
+    deskCardTitle: (customer, pins) => `${customer} · ${pins} ${plural(pins, "pin", "pins")}`,
+    priceKr: "Price in kr",
+    whyNot: "Why not? (they will read it)",
+    reasonNo: "Reason for saying no",
+    sayYes: "Say yes",
+    sayNo: "Say no",
+    markPaidSwish: "Mark paid: Swish",
+    markPaidCash: "Mark paid: cash",
+    markMade: "Mark pins made",
+    handOver: "Hand over",
+    kr: "kr",
+  };
+
+  const sv = {
+    titleMaker: "Mprint",
+    titleOrder: "Min pinbeställning · Mprint",
+    titleDesk: "Marilyns skrivbord · Mprint",
+    metaDescription: "Gör knappar med pins: lägg till ett ark med designer, välj dina pins och skriv ut en sida i verklig storlek.",
+    langLabel: "Språk",
+    langSv: "Svenska",
+    langEn: "Engelska",
+    intro: "Lägg till ett ark eller enstaka bilder, tryck på de pins du vill ha, lägg dem i kön och skriv ut en sida när den är full.",
+    homePrint: "Hemma? Skriv ut på studioskrivaren",
+    homeNote: "Bara på wifi hemma. När du är borta kan du göra en PDF här.",
+    sheetLabel: "Ark",
+    addPictures: "+ Lägg till bilder",
+    loading: "Laddar…",
+    addToQueue: "Lägg i kön",
+    addNToQueue: (n) => `Lägg ${n} i kön`,
+    all: "Alla",
+    none: "Inga",
+    fixCircles: "Fixa cirklar",
+    removeSheet: "Ta bort arket",
+    trimEdge: "Beskär kanten",
+    trimNote: "(minus zoomar ut, för text som går ända ut till kanten)",
+    hint: "Tryck på en cirkel för att välja eller hoppa över den. De rosa hamnar i kön.",
+    hintFix: "Fixa-läge: tryck på en design som saknas för att lägga till en cirkel, tryck på en felaktig cirkel för att ta bort den. Tryck på \"Fixa cirklar\" igen när du är klar.",
+    emptyStage: "Lägg till ett ark med pin-designer eller enstaka bilder.",
+    printQueueLabel: "Utskriftskö",
+    printQueue: "Utskriftskö",
+    pinsWord: "pins",
+    fullPageHolds: (n) => `En full sida rymmer ${n}.`,
+    pagesPartial: (pages, more, per) => `${pages} ${plural(pages, "sida", "sidor")} · ${more} till fyller sista sidan (${per} per sida).`,
+    pagesFull: (pages, per) => `${pages} ${plural(pages, "full sida", "fulla sidor")} (${per} per sida).`,
+    makePdf: "Gör PDF",
+    makingPdf: "Gör PDF…",
+    makingPdfN: (n, total) => `Gör PDF… ${n}/${total}`,
+    clearQueue: "Töm kön",
+    clearAgain: "Tryck igen för att tömma allt",
+    queueCleared: "Kön är tömd.",
+    orderFromMarilyn: "Beställ från Marilyn",
+    yourName: "Ditt förnamn",
+    noteLabel: "Meddelande till Marilyn (om du vill)",
+    orderPrivacy: "Marilyn ser ditt förnamn, ditt meddelande och de här pinsen. De raderas 30 dagar efter att du fått dina pins.",
+    sendOrder: "Skicka min beställning",
+    sentBold: "Skickat!",
+    sentRest: "Det här är din privata länk. Spara den: där ser du vad Marilyn säger.",
+    privateLink: "Din privata beställningslänk",
+    copy: "Kopiera",
+    copied: "Kopierat!",
+    open: "Öppna",
+    makeAnother: "Gör en ny beställning",
+    yourOrders: "Dina beställningar",
+    orderRow: (id, pins, date) => `Beställning ${id} · ${pins} ${plural(pins, "pin", "pins")} · ${date}`,
+    pickOnePin: "Välj minst en pin först",
+    sending: "Skickar…",
+    orderFailed: "Det funkade inte. Försök igen.",
+    cantReachLater: "Det går inte att nå butiken just nu. Försök igen om en stund.",
+    pressSettings: "Inställningar för pressen",
+    buttonSize: "Knappstorlek",
+    size58: "58 mm (2,28\") – VEVOR stor",
+    paperCircle: "Papperscirkel (mm)",
+    paper: "Papper",
+    paperLetter: "US Letter",
+    gapBetween: "Avstånd mellan cirklarna:",
+    mmUnit: "mm",
+    paperCircleNote: "Papperscirkeln är större än knappen eftersom kanten viks in bakom nålen.",
+    previewLabel: "Förhandsvisning",
+    previewTitle: "Förhandsvisning",
+    previewNote: "Skriv ut i <b>100 % / \"Verklig storlek\"</b>, aldrig \"Anpassa till sidan\". Linjalen på 2 tum på sida 1 visar om storleken stämmer. Klipp längs de streckade linjerna.",
+    pageN: (n) => `Sida ${n}`,
+    addPinsToSee: "Lägg pins i kön för att se sidorna.",
+    pinN: (n) => `Pin ${n}`,
+    removePinN: (n) => `Ta bort pin ${n}`,
+    findingCircles: (name) => `Letar efter cirklar på ${name}…`,
+    foundCircles: (n, name) => `Hittade ${n} ${plural(n, "cirkel", "cirklar")} på ${name}.`,
+    cantOpen: (name) => `Kunde inte öppna ${name}. Prova en JPG- eller PNG-skärmdump.`,
+    defaultPicture: "Bild",
+    sampleName: "Exempel",
+    enhancing: (i, n) => `Förbättrar ${i} av ${n}…`,
+    addedN: (n) => `Lade ${n} i kön.`,
+    addedNoAi: (n) => `Lade ${n} i kön (utan AI-skärpning, den kunde inte starta på den här enheten).`,
+    pdfCantLoad: "PDF-verktyget kunde inte laddas. Ladda om sidan.",
+    pdfMade: (name) => `Gjorde ${name}. Har du skrivit ut dem? Tryck på "Töm kön".`,
+    sharingCancelled: "Delningen avbröts.",
+    pdfFailed: "Något gick fel när PDF:en gjordes. Försök igen.",
+    pdfCut: (cut, size) => `Klipp längs den streckade linjen (${cut} mm) för en knapp på ${size} mm.`,
+    pdfActual: "Skriv ut i 100 % / \"Verklig storlek\".",
+    pdfRuler: "Linjalen ska vara exakt 2 tum.",
+    sampleCanvas: "Exempelark: tryck på \"+ Lägg till bilder\" för att använda dina egna",
+    pinsWaiting: (n) => `${n} ${plural(n, "pin", "pins")} väntar i kön.`,
+    sampleHint: "Det här är ett exempelark. Lägg till dina egna bilder för att börja.",
+    whatsNew: "Nyheter",
+    close: "Stäng",
+    backToMaker: "Gör fler pins",
+    orderLooking: "Letar efter din beställning…",
+    swishPay: "Betala med Swish",
+    iPaid: "Jag har betalat",
+    orderPrivacy2: "Marilyn ser ditt förnamn, ditt meddelande och de här pinsen. De raderas 30 dagar efter att du fått dina pins. Håll länken privat: det är det enda sättet att se den här beställningen.",
+    orderWho: (id, customer, pins) => `Beställning ${id} åt ${customer} · ${pins} ${plural(pins, "pin", "pins")}`,
+    needLink: "Den här sidan behöver länken som Mprint gav dig när du skickade din beställning.",
+    cantFindOrder: "Vi hittar inte den här beställningen.",
+    checkLink: "Kolla att du kopierade hela länken.",
+    cantReachTrying: "Det går inte att nå butiken just nu. Vi försöker igen snart.",
+    didntWork: "Det funkade inte. Försök igen.",
+    thanksCheck: "Tack! Marilyn kollar.",
+    cantReachTry: "Det går inte att nå butiken just nu. Försök igen.",
+    deskTitleRest: "arilyns skrivbord",
+    gate: "Det här skrivbordet öppnas med Marilyns privata länk. Be om den igen om den kommit bort.",
+    gateAgain: (reason) => `${reason}. Öppna din privata länk till skrivbordet igen.`,
+    shopMoney: "Butikens pengar",
+    earned: "Intjänat",
+    stillToPay: "Ej betalt än",
+    pinsSold: "Sålda pins",
+    swish: "Swish",
+    noSwish: "Fyll i ditt Swish-nummer först, så att de kan betala.",
+    swishNumber: "Swish-nummer",
+    swishName: "Namn på Swish",
+    saveSwish: "Spara Swish",
+    saved: "Sparat.",
+    ordersLabel: "Beställningar",
+    orders: "Beställningar",
+    noOrders: "Inga beställningar än",
+    deskOrder: (id, note) => `Beställning ${id}${note ? " · Meddelande: " + note : ""}`,
+    deskCardTitle: (customer, pins) => `${customer} · ${pins} ${plural(pins, "pin", "pins")}`,
+    priceKr: "Pris i kr",
+    whyNot: "Varför inte? (de kommer att läsa det)",
+    reasonNo: "Anledning till nej",
+    sayYes: "Säg ja",
+    sayNo: "Säg nej",
+    markPaidSwish: "Markera betalt: Swish",
+    markPaidCash: "Markera betalt: kontant",
+    markMade: "Markera pins som gjorda",
+    handOver: "Lämna över",
+    kr: "kr",
+  };
+
+  const D = { en, sv };
+  function T(key, ...args) {
+    const v = D[lang][key] !== undefined ? D[lang][key] : D.en[key];
+    if (v === undefined) return key;
+    return typeof v === "function" ? v(...args) : v;
+  }
+  T.lang = lang;
+  T.dict = D;
+
+  // ---- API texts (fixed English strings from the PinShop API) ----
+  const apiExact = {
+    "This order is forgotten": "Den här beställningen är glömd",
+    "(forgotten)": "(glömd)",
+    "Done: you have your pins": "Klart: du har fått dina pins",
+    "Your pins are ready!": "Dina pins är klara!",
+    "Paid, thank you! Marilyn is making your pins": "Betalt, tack! Marilyn gör dina pins",
+    "You said you paid: Marilyn will check": "Du sa att du har betalat: Marilyn kollar",
+    "Waiting for Marilyn to say yes": "Väntar på att Marilyn ska säga ja",
+    "Done": "Klart",
+    "Said no": "Sa nej",
+    "New: say yes or no": "Ny: säg ja eller nej",
+    "Paid: make the pins": "Betalt: gör pinsen",
+    "Made: hand them over": "Gjorda: lämna över dem",
+    "No such order": "Den beställningen finns inte",
+    "No such picture": "Den bilden finns inte",
+    "Not found": "Hittades inte",
+    "Already handed over": "Redan överlämnad",
+    "Make the pins first": "Gör pinsen först",
+    "Already forgotten": "Redan glömd",
+    "Not time to forget it yet": "Det är inte dags att glömma den än",
+    "This shop already has an owner": "Den här butiken har redan en ägare",
+    "You already answered this order": "Du har redan svarat på den här beställningen",
+    "Write a short reason so they know why": "Skriv en kort anledning så att de förstår varför",
+    "That's a bit long": "Det är lite långt",
+    "That doesn't look like a Swish number": "Det ser inte ut som ett Swish-nummer",
+    "That order id is taken": "Det beställningsnumret är upptaget",
+    "Pick at least one pin first": "Välj minst en pin först",
+    "Write your name so Marilyn knows who it's for": "Skriv ditt namn så att Marilyn vet vem den är till",
+    "Up to 40 pins in one order": "Högst 40 pins i en beställning",
+    "One of the pictures couldn't be read": "En av bilderna gick inte att läsa",
+    "Say yes to the order first": "Säg ja till beställningen först",
+    "These are already made": "De här är redan gjorda",
+    "They have already paid": "De har redan betalat",
+    "Choose Swish or cash": "Välj Swish eller kontant",
+    "Marilyn has already marked it paid": "Marilyn har redan markerat den som betald",
+    "Wait for Marilyn to say yes first": "Vänta tills Marilyn har sagt ja",
+    "You already said you paid: Marilyn will check": "Du har redan sagt att du har betalat: Marilyn kollar",
+    "Set your Swish number first, so they can pay": "Fyll i ditt Swish-nummer först, så att de kan betala",
+    "Choose a price from 1 to 2000 kr": "Välj ett pris från 1 till 2000 kr",
+    "Lots of orders from here: try again in a while": "Många beställningar härifrån: försök igen om en stund",
+    "Too many tries: try again in a while": "För många försök: försök igen om en stund",
+    "Too many wrong keys: try again in a while": "För många fel nycklar: försök igen om en stund",
+    "Couldn't make an order number: try again": "Kunde inte skapa ett beställningsnummer: försök igen",
+    "Only Marilyn can do that": "Bara Marilyn kan göra det",
+    "Something went wrong": "Något gick fel",
+  };
+  const apiPatterns = [
+    [/^Marilyn can't make this one: ([\s\S]*)$/, (m) => `Marilyn kan inte göra den här: ${m[1]}`.trim()],
+    [/^Marilyn can't make this one:$/, () => "Marilyn kan inte göra den här:"],
+    [/^Marilyn said yes! Pay (\d+) kr with Swish$/, (m) => `Marilyn sa ja! Betala ${m[1]} kr med Swish`],
+    [/^Waiting for them to pay (\d+) kr$/, (m) => `Väntar på att de betalar ${m[1]} kr`],
+    [/^([\s\S]+) says they paid (\d+) kr: check your Swish$/, (m) => `${m[1]} säger att hen har betalat ${m[2]} kr: kolla din Swish`],
+    [/^([\s\S]+) has already paid$/, (m) => `${m[1]} har redan betalat`],
+  ];
+  T.api = function (text) {
+    if (lang !== "sv" || typeof text !== "string") return text;
+    if (Object.prototype.hasOwnProperty.call(apiExact, text)) return apiExact[text];
+    for (const [re, fn] of apiPatterns) { const m = text.match(re); if (m) return fn(m); }
+    return text;
+  };
+  T.apiExact = apiExact;
+
+  // ---- apply to static markup ----
+  function apply(root) {
+    root = root || document;
+    root.querySelectorAll("[data-i18n]").forEach((e) => { e.textContent = T(e.getAttribute("data-i18n")); });
+    root.querySelectorAll("[data-i18n-html]").forEach((e) => { e.innerHTML = T(e.getAttribute("data-i18n-html")); });
+    root.querySelectorAll("[data-i18n-attr]").forEach((e) => {
+      e.getAttribute("data-i18n-attr").split(";").forEach((p) => { const [a, k] = p.split(":"); if (a && k) e.setAttribute(a.trim(), T(k.trim())); });
+    });
+  }
+  T.apply = apply;
+  document.documentElement.lang = lang;
+  const css = document.createElement("style");
+  css.textContent = ".langtog{display:inline-flex;gap:0;border:2px solid var(--line,#ddd);border-radius:14px;overflow:hidden;background:var(--card,#fff);flex:none}" +
+    ".langtog button{min-width:44px;min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--ink,#222);font:700 14px/1 Nunito,system-ui,sans-serif;cursor:pointer}" +
+    ".langtog button[aria-pressed=true]{background:var(--pink,#ff3d7f);color:#fff}" +
+    ".langtog button:focus-visible{outline:3px solid var(--sun,#ffc93c);outline-offset:-3px}" +
+    ".top>.langtog{margin-left:auto}.top>a+.langtog{margin-left:0}.top.has-home{position:relative}.top.has-home>.langtog{position:absolute;top:8px;right:max(4vw,16px)}";
+  document.head.appendChild(css);
+  function toggle() {
+    const box = document.createElement("div");
+    box.className = "langtog"; box.setAttribute("role", "group"); box.setAttribute("aria-label", T("langLabel"));
+    [["sv", "SV"], ["en", "EN"]].forEach(([code, label]) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.setAttribute("lang", code);
+      b.setAttribute("aria-label", T(code === "sv" ? "langSv" : "langEn")); b.setAttribute("aria-pressed", String(code === lang)); b.dataset.lang = code;
+      b.onclick = () => { try { localStorage.setItem("mprint-lang", code); } catch (e) {} location.reload(); };
+      box.appendChild(b);
+    });
+    const head = document.querySelector("header.top") || document.body;
+    if (head.querySelector(".home")) head.classList.add("has-home");
+    head.appendChild(box);
+  }
+  function start() { apply(); toggle(); }
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+  window.T = T;
+})();

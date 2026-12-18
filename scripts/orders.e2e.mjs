@@ -38,7 +38,7 @@ try {
   assert.equal((await fetch(api + "/owner/claim", { method: "POST" })).status, 409);
 
   browser = await chromium.launch();
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 2, locale: "en-US" });
   await ctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   const errors = [];
   ctx.on("page", (p) => p.on("pageerror", (e) => errors.push(e.message)));
@@ -140,8 +140,76 @@ try {
   await bad.waitForSelector("#gate:not([hidden])");
   assert.match(await bad.textContent("#gate"), /Only Marilyn can do that/);
 
+
+  // ---- the same journey in Swedish (browser language sv-SE) ----
+  const jpeg = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=";
+  const sctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: "sv-SE" });
+  await sctx.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  sctx.on("page", (p) => p.on("pageerror", (e) => errors.push(e.message)));
+  const mk = await fetch(api + "/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ customer: "Sixten", pins: [jpeg] }) });
+  assert.equal(mk.status, 201);
+  const sOrder = await mk.json();
+
+  const svShop = await sctx.newPage();
+  await svShop.goto(`${site}/${apiQ}`);
+  await svShop.waitForSelector("#stage canvas", { timeout: 60000 });
+  assert.equal(await svShop.evaluate(() => document.documentElement.lang), "sv");
+  assert.equal(await svShop.textContent("#orderBtn"), "Beställ från Marilyn");
+  assert.equal(await svShop.textContent("#make"), "Gör PDF");
+  assert.match(await svShop.textContent("#qinfo"), /En full sida rymmer \d+\./);
+  assert.match(await svShop.textContent("body"), /Utskriftskö/);
+  assert.match(await svShop.textContent("#orderBox"), /Ditt förnamn/);
+  assert.match(await svShop.textContent("#orderBox"), /Skicka min beställning/);
+  assert.equal(await svShop.title(), "Mprint");
+  for (const b of await svShop.locator(".langtog button").all()) assert.ok((await b.boundingBox()).height >= 44 && (await b.boundingBox()).width >= 44, "toggle tap target");
+  await svShop.locator(".langtog button[data-lang=en]").click();
+  await svShop.waitForFunction(() => document.getElementById("orderBtn").textContent === "Order from Marilyn");
+  assert.equal(await svShop.evaluate(() => localStorage.getItem("mprint-lang")), "en");
+  assert.equal(await svShop.evaluate(() => document.documentElement.lang), "en");
+  await svShop.locator(".langtog button[data-lang=sv]").click();
+  await svShop.waitForFunction(() => document.getElementById("orderBtn").textContent === "Beställ från Marilyn");
+
+  const svOrder = await sctx.newPage();
+  const svLink = `${site}/order/${apiQ}&k=${sOrder.statusKey}`;
+  await svOrder.goto(svLink);
+  await svOrder.waitForSelector("#status:has-text('Väntar på att Marilyn ska säga ja')");
+  assert.match(await svOrder.textContent("#who"), /Beställning o-.* åt Sixten · 1 pin/);
+  assert.match(await svOrder.textContent("body"), /Gör fler pins/);
+
+  const svDesk = await sctx.newPage();
+  await svDesk.goto(`${site}/desk/${apiQ}#k=${ownerKey}`);
+  await svDesk.waitForSelector("article.card");
+  assert.match(await svDesk.textContent("article.card"), /Ny: säg ja eller nej/);
+  assert.match(await svDesk.textContent("body"), /Butikens pengar/);
+  await svDesk.fill("article.card input[type=number]", "30");
+  await svDesk.getByRole("button", { name: "Säg ja" }).click();
+  await svDesk.waitForSelector("article.card:has-text('Väntar på att de betalar 30 kr')");
+  await svOrder.reload();
+  await svOrder.waitForSelector("#status:has-text('Marilyn sa ja! Betala 30 kr med Swish')");
+  assert.equal(await svOrder.locator("#swish").innerText(), "Betala med Swish");
+  await svOrder.click("#paid");
+  await svOrder.waitForSelector("#status:has-text('Du sa att du har betalat: Marilyn kollar')");
+  await svDesk.reload();
+  await svDesk.waitForSelector("article.card:has-text('Sixten säger att hen har betalat 30 kr: kolla din Swish')");
+  await svDesk.getByRole("button", { name: "Markera betalt: Swish" }).click();
+  await svDesk.waitForSelector("article.card:has-text('Betalt: gör pinsen')");
+  await svDesk.getByRole("button", { name: "Markera pins som gjorda" }).click();
+  await svDesk.waitForSelector("article.card:has-text('Gjorda: lämna över dem')");
+  await svDesk.getByRole("button", { name: "Lämna över" }).click();
+  await svDesk.waitForSelector("article.card:has-text('Klart')");
+  await svOrder.reload();
+  await svOrder.waitForSelector("#status:has-text('Klart: du har fått dina pins')");
+  // a refusal is translated too, and a wrong key
+  const svBad = await sctx.newPage();
+  await svBad.goto(`${site}/desk/${apiQ}#k=wrong`);
+  await svBad.waitForSelector("#gate:not([hidden])");
+  assert.match(await svBad.textContent("#gate"), /Bara Marilyn kan göra det/);
+  await svDesk.fill("#snum", "123");
+  await svDesk.click("#ssave");
+  await svDesk.waitForSelector("#smsg:has-text('Det ser inte ut som ett Swish-nummer')");
+
   assert.deepEqual(errors, []);
-  console.log("ok: order, yes, pay, check, paid, made, handed over; earned 45 kr; screenshots in " + shots);
+  console.log("ok: order, yes, pay, check, paid, made, handed over (English and Swedish); earned 45 kr; screenshots in " + shots);
 } finally {
   if (browser) await browser.close();
   fake.close(); staticServer.close();
