@@ -100,15 +100,18 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
  <p class="msg" id="msg"></p>
  <button class="go alt" id="orderBtn" disabled aria-expanded="false" aria-controls="orderBox">Order from Marilyn</button>
  <div class="orderbox" id="orderBox" hidden>
+  <div id="oform">
   <label class="f"><span>Your first name</span><input id="oname" maxlength="40" autocomplete="given-name"></label>
   <label class="f"><span>Note for Marilyn (if you like)</span><textarea id="onote" maxlength="300" rows="2"></textarea></label>
   <p class="msg">Marilyn sees your first name, your note and these pins. They're deleted 30 days after you get your pins.</p>
   <button class="go" id="osend">Send my order</button>
+  </div>
   <p class="msg" id="omsg" role="status"></p>
   <div id="odone" hidden>
    <p class="msg" style="color:var(--ink)"><b>Sent!</b> This is your private link. Keep it: it shows what Marilyn says.</p>
    <input id="olink" readonly aria-label="Your private order link">
    <div class="tools" style="margin:0"><button class="btn" id="ocopy">Copy</button><a class="btn" id="oopen" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Open</a></div>
+   <button class="btn" id="oagain" style="margin-top:8px">Make another order</button>
   </div>
  </div>
  <div id="olistBox" hidden><h3 style="font-family:Fredoka,sans-serif;font-size:18px;margin:0 0 4px">Your orders</h3><ul id="olist" style="list-style:none;padding:0;margin:0;display:grid;gap:4px"></ul></div>
@@ -378,6 +381,9 @@ function renderOrders(){const l=loadOrders(),ul=$('olist');ul.innerHTML='';$('ol
     a.textContent=`Order ${o.orderId} · ${o.pins} pin${o.pins===1?'':'s'} · ${new Date(o.at).toLocaleDateString('sv-SE')}`;li.appendChild(a);ul.appendChild(li);});}
 const toJpeg=it=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,512,512);x.imageSmoothingQuality='high';x.drawImage(it.img,0,0,512,512);return c.toDataURL('image/jpeg',.85);};
 const omsg=(t,bad)=>{$('omsg').textContent=t||'';$('omsg').className=bad?'msg bad':'msg';};
+try{$('oname').value=localStorage.getItem('mprint-name')||''}catch(e){}
+const showForm=on=>{$('oform').hidden=!on;$('odone').hidden=on;};
+$('oagain').onclick=()=>{showForm(true);omsg('');$('onote').focus();};
 $('orderBtn').onclick=()=>{const b=$('orderBox');b.hidden=!b.hidden;$('orderBtn').setAttribute('aria-expanded',!b.hidden);if(!b.hidden)$('oname').focus();};
 $('osend').onclick=async()=>{const btn=$('osend');if(!queue.length){omsg('Pick at least one pin first',true);return;}
   btn.disabled=true;omsg('Sending…');await tick();
@@ -387,7 +393,8 @@ $('osend').onclick=async()=>{const btn=$('osend');if(!queue.length){omsg('Pick a
     if(!r.ok||!b.statusKey){omsg(b.reason||'That did not work. Try again.',true);}
     else{const o=loadOrders();o.push({orderId:b.orderId,statusKey:b.statusKey,pins:pins.length,at:Date.now()});
       try{localStorage.setItem('mprint-orders',JSON.stringify(o))}catch(e){}
-      const link=orderLink(b.statusKey);$('olink').value=link;$('oopen').href=link;$('odone').hidden=false;omsg('');renderOrders();}}
+      const link=orderLink(b.statusKey);$('olink').value=link;$('oopen').href=link;try{localStorage.setItem('mprint-name',$('oname').value.trim())}catch(e){}
+      $('onote').value='';showForm(false);omsg('');renderOrders();$('odone').scrollIntoView({block:'nearest'});}}
   catch(e){omsg("Can't reach the shop right now. Try again in a bit.",true);}
   btn.disabled=false;};
 $('ocopy').onclick=async()=>{const i=$('olink');i.select();try{await navigator.clipboard.writeText(i.value);$('ocopy').textContent='Copied!';}catch(e){document.execCommand&&document.execCommand('copy');$('ocopy').textContent='Copied!';}setTimeout(()=>$('ocopy').textContent='Copy',1800);};
