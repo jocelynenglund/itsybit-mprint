@@ -142,9 +142,10 @@
     markPaidCash: "Mark paid: cash",
     markMade: "Mark pins made",
     deskPrint: "Print these pins",
+    deskPrintAll: (orders, pins) => `Print all paid orders (${orders} orders, ${pins} pins)`,
     deskPrinting: "Putting the pins in the print queue…",
     deskPrintFail: "Couldn't get the pins. Check the connection and try again.",
-    fromDesk: (n) => `${n} pin${n === 1 ? "" : "s"} from the order are in the queue. Make a PDF, or print at home.`,
+    fromDesk: (n) => `${n} pin${n === 1 ? "" : "s"} from your desk are in the queue. Make a PDF, or print at home.`,
     handOver: "Hand over",
     kr: "kr",
   };
@@ -280,9 +281,10 @@
     markPaidCash: "Markera betalt: kontant",
     markMade: "Markera pins som gjorda",
     deskPrint: "Skriv ut de här",
+    deskPrintAll: (orders, pins) => `Skriv ut alla betalda (${orders} beställningar, ${pins} pins)`,
     deskPrinting: "Lägger pinsen i utskriftskön…",
     deskPrintFail: "Kunde inte hämta pinsen. Kolla uppkopplingen och försök igen.",
-    fromDesk: (n) => `${n} pin${n === 1 ? "" : "s"} från beställningen ligger i kön. Gör en PDF eller skriv ut hemma.`,
+    fromDesk: (n) => `${n} pin${n === 1 ? "" : "s"} från ditt skrivbord ligger i kön. Gör en PDF eller skriv ut hemma.`,
     handOver: "Lämna över",
     kr: "kr",
   };

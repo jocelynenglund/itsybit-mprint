@@ -123,7 +123,7 @@ try {
   await desk.getByRole("button", { name: "Mark paid: Swish" }).click();
   await desk.waitForSelector("article.card:has-text('Paid: make the pins')");
   // Print from the desk: the order's pins land in the pin maker's queue; tapping twice still adds them once.
-  const queued = async () => { await desk.waitForFunction(() => /2 pins from the order are in the queue/.test(document.getElementById("msg").textContent)); return Number(await desk.textContent("#qn")); };
+  const queued = async () => { await desk.waitForFunction(() => /2 pins from your desk are in the queue/.test(document.getElementById("msg").textContent)); return Number(await desk.textContent("#qn")); };
   await desk.getByRole("button", { name: /Print these pins/ }).click();
   const first = await queued();
   await desk.goBack();
