@@ -122,6 +122,16 @@ try {
   await desk.screenshot({ path: path.join(shots, "desk-check-swish.png"), fullPage: true });
   await desk.getByRole("button", { name: "Mark paid: Swish" }).click();
   await desk.waitForSelector("article.card:has-text('Paid: make the pins')");
+  // Print from the desk: the order's pins land in the pin maker's queue; tapping twice still adds them once.
+  const queued = async () => { await desk.waitForFunction(() => /2 pins from the order are in the queue/.test(document.getElementById("msg").textContent)); return Number(await desk.textContent("#qn")); };
+  await desk.getByRole("button", { name: /Print these pins/ }).click();
+  const first = await queued();
+  await desk.goBack();
+  await desk.getByRole("button", { name: /Print these pins/ }).click();
+  assert.equal(await queued(), first, "a second tap must not queue the order's pins again");
+  await desk.screenshot({ path: path.join(shots, "desk-print-queued.png"), fullPage: false });
+  await desk.goBack();
+  await desk.waitForSelector("article.card:has-text('Paid: make the pins')");
   await desk.getByRole("button", { name: "Mark pins made" }).click();
   await desk.waitForSelector("article.card:has-text('Made: hand them over')");
   await desk.getByRole("button", { name: "Hand over" }).click();

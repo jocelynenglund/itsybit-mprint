@@ -25,6 +25,27 @@
       const url = URL.createObjectURL(await r.blob()); blobs.set(full, url); return url; } catch (e) { return null; }
   }
 
+  // Print: put this order's pins in mprint's own print queue (same site, same IndexedDB "mprint"/"q" as the
+  // pin maker), then open the pin maker with them queued, where Make PDF and the home printer already work.
+  // Each pin keeps one id per order, so tapping twice doesn't queue it twice.
+  function queueDb() {
+    return new Promise((ok, no) => { const q = indexedDB.open("mprint", 1);
+      q.onupgradeneeded = () => q.result.createObjectStore("q", { keyPath: "id" }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+  }
+  async function printOrder(r) {
+    say(T("deskPrinting"));
+    try {
+      const blobsForPins = [];
+      for (const u of r.pinUrls) { const res = await fetch(asUrl(u), { headers: { "X-Owner-Key": key } }); if (!res.ok) throw new Error(); blobsForPins.push(await res.blob()); }
+      const d = await queueDb(), now = Date.now();
+      await new Promise((ok, no) => { const t = d.transaction("q", "readwrite"), st = t.objectStore("q");
+        blobsForPins.forEach((blob, i) => st.put({ id: "order-" + r.orderId + "-" + i, blob, added: now + i }));
+        t.oncomplete = ok; t.onerror = () => no(t.error); });
+      d.close();
+      location.href = "../?from=desk&n=" + blobsForPins.length;
+    } catch (e) { say(T("deskPrintFail"), true); }
+  }
+
   async function act(path, body, fail) {
     const r = await call("POST", path, body);
     if (!r.ok) { say(r.body.reason ? T.api(r.body.reason) : T("didntWork"), true); return false; }
@@ -54,6 +75,7 @@
       btn(T("markPaidCash"), "", () => act(base + "/paid", { how: "cash" }));
     } else if (s.startsWith("Paid")) btn(T("markMade"), "pri", () => act(base + "/made"));
     else if (s.startsWith("Made")) btn(T("handOver"), "sun", () => act(base + "/handover"));
+    if (open && !s.startsWith("New") && (r.pinUrls || []).length) btn("🖨 " + T("deskPrint"), "", () => printOrder(r));
     if (row.children.length) c.append(row);
     return c;
   }

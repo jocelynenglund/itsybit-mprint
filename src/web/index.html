@@ -413,6 +413,7 @@ syncUI();
 (async()=>{const items=(await dbDo('readonly',s=>s.getAll()))||[];items.sort((a,b)=>a.added-b.added);
   for(const it of items){try{queue.push({id:it.id,blob:it.blob,img:await loadImg(URL.createObjectURL(it.blob))});}catch(e){}}
   renderQueue();
+  const fd=new URLSearchParams(location.search);if(fd.get('from')==='desk'){history.replaceState(null,'',location.pathname);setTimeout(()=>{$('msg').textContent=T('fromDesk',+fd.get('n')||0);const qe=$('make');if(qe&&qe.scrollIntoView)qe.scrollIntoView({block:'center'});},400);}
   const c=document.createElement('canvas');c.width=760;c.height=590;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,760,590);
   const cols=['#ff7a59','#ffc93c','#7bd389','#5ec2e8','#b892ff','#ff8fb8','#f2994a','#56ccf2'];
   for(let i=0;i<8;i++){const cx=110+(i%4)*180,cy=110+Math.floor(i/4)*190,r=82;
