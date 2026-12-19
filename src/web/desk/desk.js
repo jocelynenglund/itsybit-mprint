@@ -32,19 +32,22 @@
     return new Promise((ok, no) => { const q = indexedDB.open("mprint", 1);
       q.onupgradeneeded = () => q.result.createObjectStore("q", { keyPath: "id" }); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
   }
-  async function printOrder(r) {
-    say(T("deskPrinting"));
+  async function printOrders(rows) {
+    say(T("deskPrinting")); $("msg").scrollIntoView({ block: "center" });
     try {
-      const blobsForPins = [];
-      for (const u of r.pinUrls) { const res = await fetch(asUrl(u), { headers: { "X-Owner-Key": key } }); if (!res.ok) throw new Error(); blobsForPins.push(await res.blob()); }
-      const d = await queueDb(), now = Date.now();
+      const items = [], now = Date.now();
+      for (const r of rows) for (let i = 0; i < r.pinUrls.length; i++) {
+        const res = await fetch(asUrl(r.pinUrls[i]), { headers: { "X-Owner-Key": key } }); if (!res.ok) throw new Error();
+        items.push({ id: "order-" + r.orderId + "-" + i, blob: await res.blob(), added: now + items.length });
+      }
+      const d = await queueDb();
       await new Promise((ok, no) => { const t = d.transaction("q", "readwrite"), st = t.objectStore("q");
-        blobsForPins.forEach((blob, i) => st.put({ id: "order-" + r.orderId + "-" + i, blob, added: now + i }));
-        t.oncomplete = ok; t.onerror = () => no(t.error); });
+        items.forEach((it) => st.put(it)); t.oncomplete = ok; t.onerror = () => no(t.error); });
       d.close();
-      location.href = "../?from=desk&n=" + blobsForPins.length;
+      location.href = "../?from=desk&n=" + items.length;
     } catch (e) { say(T("deskPrintFail"), true); }
   }
+  const isPaid = (r) => r.step.startsWith("Paid") && (r.pinUrls || []).length > 0;
 
   async function act(path, body, fail) {
     const r = await call("POST", path, body);
@@ -73,9 +76,12 @@
     } else if (s.startsWith("Waiting for them to pay") || s.includes("says they paid")) {
       btn(T("markPaidSwish"), "pri", () => act(base + "/paid", { how: "Swish" }));
       btn(T("markPaidCash"), "", () => act(base + "/paid", { how: "cash" }));
+    } else if (isPaid(r)) {   // behind on orders: printing is the next thing to do, then mark them made
+      btn("🖨 " + T("deskPrint"), "pri", () => printOrders([r]));
+      btn(T("markMade"), "", () => act(base + "/made"));
     } else if (s.startsWith("Paid")) btn(T("markMade"), "pri", () => act(base + "/made"));
     else if (s.startsWith("Made")) btn(T("handOver"), "sun", () => act(base + "/handover"));
-    if (open && !s.startsWith("New") && (r.pinUrls || []).length) btn("🖨 " + T("deskPrint"), "", () => printOrder(r));
+    if (open && !s.startsWith("New") && !isPaid(r) && (r.pinUrls || []).length) btn("🖨 " + T("deskPrint"), "", () => printOrders([r]));
     if (row.children.length) c.append(row);
     return c;
   }
@@ -98,6 +104,13 @@
         lastSig = sig; const list = $("list"); list.innerHTML = "";
         const rows = inb.body.rows || [];
         $("oh").textContent = rows.length ? T("orders") : T("noOrders");
+        const paid = rows.filter(isPaid);
+        if (paid.length > 1) {
+          const n = paid.reduce((a, r) => a + r.pinUrls.length, 0);
+          const all = el("button", "btn pri", "🖨 " + T("deskPrintAll", paid.length, n)); all.id = "printall";
+          all.onclick = async () => { all.disabled = true; await printOrders(paid); all.disabled = false; };
+          list.append(all);
+        }
         rows.forEach((r) => list.append(card(r)));
       }
     } catch (e) { say(T("cantReachTrying"), true); }
