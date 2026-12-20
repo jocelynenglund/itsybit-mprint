@@ -124,5 +124,20 @@
   };
 
   if (!key) { $("gate").hidden = false; return; }
+  // My own pins: what is already in the pin maker's print queue, and the ways to it
+  try { sessionStorage.setItem("mprint-desk", location.pathname + location.search); } catch (e) {}
+  async function showQueue() {
+    let items = [];
+    try { const d = await queueDb(); items = await new Promise((ok, no) => { const r = d.transaction("q").objectStore("q").getAll(); r.onsuccess = () => ok(r.result || []); r.onerror = () => no(r.error); }); d.close(); } catch (e) {}
+    items.sort((a, b) => a.added - b.added);
+    $("qinfo").textContent = items.length ? T("queueWaiting", items.length) : T("queueEmpty");
+    const box = $("qpins"); box.replaceChildren();
+    items.slice(0, 12).forEach((it, i) => { const im = el("img"); im.src = URL.createObjectURL(it.blob); im.alt = T("pinN", i + 1); box.append(im); });
+    if (items.length > 12) box.append(el("span", "who", "+" + (items.length - 12)));
+    const pq = $("printq"); pq.hidden = !items.length; pq.textContent = "🖨 " + T("printTheQueue", items.length);
+    pq.href = "../?from=desk&n=" + items.length;
+  }
+  showQueue();
+  addEventListener("pageshow", (e) => { if (e.persisted) showQueue(); });
   $("desk").hidden = false; refresh(true); setInterval(() => refresh(false), 30000);
 })();

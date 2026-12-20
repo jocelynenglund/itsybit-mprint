@@ -54,6 +54,16 @@ try {
   await desk.waitForFunction(() => /5 pins from your desk are in the queue/.test(document.getElementById("msg").textContent));
   assert.equal(await desk.textContent("#qn"), "5");
   await desk.screenshot({ path: path.join(shots, "desk-print-all.png") });
+  // the pin maker offers the way back, and the desk shows what is waiting to print
+  await desk.click("#backdesk");
+  await desk.waitForFunction(() => /5 pins waiting to print/.test(document.getElementById("qinfo").textContent));
+  assert.equal(await desk.textContent("#printq"), "🖨 Print the queue (5)");
+  assert.equal(await desk.locator("#qpins img").count(), 5);
+  await desk.screenshot({ path: path.join(shots, "desk-own-pins.png") });
+  // making her own pins starts in the pin maker with a hint, and still leads back
+  await desk.click("#makeown");
+  await desk.waitForFunction(() => /Add your pictures/.test(document.getElementById("msg").textContent));
+  assert.equal(await desk.locator("#backdesk").count(), 1);
   assert.deepEqual(errors, []);
-  console.log("ok: print all paid orders queues 5 pins from 2 orders; Print leads on a paid order");
+  console.log("ok: print all paid orders queues 5 pins from 2 orders; Print leads on a paid order; desk shows the queue (5) with a way to print it and to make her own pins, and the maker leads back");
 } finally { await browser?.close(); staticServer.close(); fake.close(); }
