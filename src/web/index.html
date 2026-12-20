@@ -19,6 +19,20 @@ h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;mar
 button,select,input{font:inherit;color:inherit}
 button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--pink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#printsheet{display:none}
+@media print{
+  body>*:not(#printsheet){display:none!important}
+  html,body{margin:0;padding:0;background:#fff!important}
+  #printsheet{display:block}
+  .ppage{position:relative;overflow:hidden;break-after:page;page-break-after:always}
+  .ppage:last-child{break-after:auto;page-break-after:auto}
+  .ppin{position:absolute;border-radius:50%;outline:.2mm dashed #5a5a5a;outline-offset:0;object-fit:cover}
+  .pruler{position:absolute;font:6pt/1.25 sans-serif;color:#5a5a5a}
+  .pruler p{margin:0}
+  .pruler i{display:block;width:50.8mm;height:2mm;margin-top:1mm;border-bottom:.2mm solid #000;
+    background:repeating-linear-gradient(90deg,#000 0 .2mm,transparent .2mm 6.35mm);background-size:50.8mm 1mm;background-repeat:no-repeat;background-position:bottom}
+}
 </style></head><body>
 
 <style>
@@ -95,8 +109,8 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
  <div class="fill" aria-hidden="true"><i id="qbar" style="width:0"></i></div>
  <p class="msg" id="qinfo">A full page holds 9.</p>
  <div class="queue" id="queue"></div>
- <button class="go" id="make" disabled data-i18n="makePdf">Make PDF</button>
- <div class="tools" style="margin:0"><button class="btn" id="clear" disabled data-i18n="clearQueue">Clear queue</button></div>
+ <button class="go" id="printnow" disabled data-i18n="printNow">🖨 Print</button>
+ <div class="tools" style="margin:0"><button class="btn" id="make" disabled data-i18n="makePdf">Make PDF</button><button class="btn" id="clear" disabled data-i18n="clearQueue">Clear queue</button></div>
  <p class="msg" id="msg"></p>
  <button class="go alt" id="orderBtn" disabled aria-expanded="false" aria-controls="orderBox" data-i18n="orderFromMarilyn">Order from Marilyn</button>
  <div class="orderbox" id="orderBox" hidden>
@@ -335,7 +349,7 @@ function renderPin(q,P){const key=[q.id,P,st.size,st.cut].join('|');if(cache.has
 function renderQueue(){const[W,H]=PAPER[st.paper],L=layout(W,H,st.cut,st.gap),per=L.pts.length,n=queue.length,pages=Math.ceil(n/per),rest=n%per;
   $('qn').textContent=n;$('qbar').style.width=(n?((rest||per)/per*100):0)+'%';
   $('qinfo').textContent=!n?T('fullPageHolds',per):rest?T('pagesPartial',pages,per-rest,per):T('pagesFull',pages,per);
-  $('make').disabled=!n||busy;$('orderBtn').disabled=!n||busy;$('clear').disabled=!n;$('clear').textContent=T('clearQueue');clearArm=false;
+  $('make').disabled=!n||busy;$('printnow').disabled=!n||busy;$('orderBtn').disabled=!n||busy;$('clear').disabled=!n;$('clear').textContent=T('clearQueue');clearArm=false;
   const q=$('queue');q.innerHTML='';
   queue.forEach((it,i)=>{const d=document.createElement('div');d.className='qi';const im=document.createElement('img');im.src=it.img.src;im.alt=T('pinN',i+1);
     const b=document.createElement('button');b.textContent='×';b.setAttribute('aria-label',T('removePinN',i+1));
@@ -408,6 +422,31 @@ $('cut').oninput=e=>{const v=+e.target.value;if(v>=10&&v<=120){st.cut=v;save();r
 $('paper').onchange=e=>{st.paper=e.target.value;save();renderQueue();};
 $('gap').oninput=e=>{st.gap=+e.target.value;$('gapv').textContent=st.gap;save();renderQueue();};
 syncUI();
+
+/* ---------- print straight away: the phone's own print dialog, same layout as the PDF ---------- */
+// The pages are drawn in real millimetres in a sheet only the printer sees (@media print), so no PDF file
+// is made or shared: the system dialog picks the printer. The cut lines and the 2 in ruler are the same as the PDF's.
+$('printnow').onclick=async()=>{const btn=$('printnow');btn.disabled=true;btn.textContent=T('printPreparing');
+  const urls=[];
+  try{const[W,H]=PAPER[st.paper],L=layout(W,H,st.cut,st.gap),per=L.pts.length,P=Math.round(st.cut/25.4*300);
+    let sheet=$('printsheet');if(sheet)sheet.remove();sheet=document.createElement('div');sheet.id='printsheet';
+    let style=$('printpage');if(!style){style=document.createElement('style');style.id='printpage';document.head.append(style);}
+    style.textContent=`@page{size:${W}mm ${H}mm;margin:0}`;
+    let page=null;const loads=[];
+    for(let n=0;n<queue.length;n++){const k=n%per;
+      if(!k){page=document.createElement('div');page.className='ppage';page.style.width=W+'mm';page.style.height=H+'mm';sheet.append(page);
+        if(!n){const r=document.createElement('div');r.className='pruler';r.style.left='8mm';r.style.top=(H-4-12)+'mm';
+          r.innerHTML=`<p>${T('pdfRuler')}</p><p>${T('pdfActual')}</p><p>${T('pdfCut',st.cut,st.size)}</p><i></i>`;page.append(r);}}
+      const pt=L.pts[k],im=new Image(),blob=await new Promise(r=>renderPin(queue[n],P).toBlob(r,'image/jpeg',.92)),u=URL.createObjectURL(blob);urls.push(u);
+      im.src=u;im.className='ppin';Object.assign(im.style,{left:(pt.x-st.cut/2)+'mm',top:(pt.y-st.cut/2)+'mm',width:st.cut+'mm',height:st.cut+'mm'});
+      page.append(im);loads.push(im.decode().catch(()=>{}));btn.textContent=T('printPreparingN',n+1,queue.length);await tick();}
+    document.body.append(sheet);await Promise.all(loads);
+    const done=()=>{window.removeEventListener('afterprint',done);setTimeout(()=>{sheet.remove();urls.forEach(u=>URL.revokeObjectURL(u));},1000);};
+    window.addEventListener('afterprint',done);
+    window.print();
+    $('msg').textContent=T('printedQ');}
+  catch(err){$('msg').textContent=T('printFailed');urls.forEach(u=>URL.revokeObjectURL(u));}
+  finally{btn.disabled=!queue.length;btn.textContent=T('printNow');}};
 
 /* ---------- start: restore queue, show sample ---------- */
 (async()=>{const items=(await dbDo('readonly',s=>s.getAll()))||[];items.sort((a,b)=>a.added-b.added);
