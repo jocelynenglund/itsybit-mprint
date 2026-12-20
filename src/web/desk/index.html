@@ -24,15 +24,15 @@ main{max-width:720px;padding:10px max(4vw,16px) 50px;display:grid;gap:16px}
 .money span{font-size:13px;color:var(--mut)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 input,textarea{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:16px;flex:1 1 140px}
-.btn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:700}
+.btn{text-decoration:none;display:inline-flex;align-items:center;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:700}
 .btn.pri{background:var(--pink);border-color:var(--pink);color:#fff}
 .btn.sun{background:var(--sun);border-color:var(--sun);color:#221a26}
 .btn:disabled{opacity:.5;cursor:default}
 .step{margin:0;font-weight:700}
 .step.act{color:var(--pink)}
 .who{margin:0;font-size:14px;color:var(--mut)}
-.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
-.pins img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);display:block}
+.pins,.qpins{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.pins img,.qpins img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);display:block}
 .msg{margin:0;font-size:14px;color:var(--mut);min-height:1.2em}
 .err{color:#c4194f;font-weight:700}
 .warn{background:var(--sun);color:#221a26;border-radius:10px;padding:8px 12px;margin:0;font-weight:700}
@@ -42,6 +42,11 @@ input,textarea{min-height:44px;border:2px solid var(--line);border-radius:10px;p
 <main id="main">
  <p class="msg" id="gate" hidden data-i18n="gate">This desk opens with Marilyn's private link. Ask for it again if it got lost.</p>
  <div class="mat" id="desk" hidden>
+  <section class="card" id="own" aria-label="Printing" data-i18n-attr="aria-label:ownPins"><h2 data-i18n="ownPins">Printing</h2>
+   <p class="who" id="qinfo" data-i18n="queueEmpty">Nothing waiting to print.</p>
+   <div class="qpins" id="qpins"></div>
+   <div class="row"><a class="btn sun" id="makeown" href="../?from=desk&amp;own=1" data-i18n="makeOwn">+ Make my own pins</a><a class="btn pri" id="printq" href="../?from=desk" hidden></a></div>
+  </section>
   <section class="card" aria-label="Shop money" data-i18n-attr="aria-label:shopMoney"><h2 data-i18n="shopMoney">Shop money</h2>
    <div class="money"><div><b id="earned">0 kr</b><span data-i18n="earned">Earned</span></div><div><b id="owed">0 kr</b><span data-i18n="stillToPay">Still to pay</span></div><div><b id="sold">0</b><span data-i18n="pinsSold">Pins sold</span></div></div>
   </section>

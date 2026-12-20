@@ -37,6 +37,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:end;gap:8px 24px;padding:22px max(4vw,16px) 6px}
+.back{flex-basis:100%;width:max-content;color:var(--pink);font-weight:700;text-decoration:none}
 .top h1{font-size:clamp(34px,5vw,48px)}.top h1 span{color:var(--pink)}
 .top p{margin:0;color:var(--mut);max-width:62ch}
 </style>
@@ -452,7 +453,13 @@ $('printnow').onclick=async()=>{const btn=$('printnow');btn.disabled=true;btn.te
 (async()=>{const items=(await dbDo('readonly',s=>s.getAll()))||[];items.sort((a,b)=>a.added-b.added);
   for(const it of items){try{queue.push({id:it.id,blob:it.blob,img:await loadImg(URL.createObjectURL(it.blob))});}catch(e){}}
   renderQueue();
-  const fd=new URLSearchParams(location.search);if(fd.get('from')==='desk'){history.replaceState(null,'',location.pathname);setTimeout(()=>{$('msg').textContent=T('fromDesk',+fd.get('n')||0);const qe=$('make');if(qe&&qe.scrollIntoView)qe.scrollIntoView({block:'center'});},400);}
+  const fd=new URLSearchParams(location.search);
+  // Came from Marilyn's desk: a way back, and either "add your pictures" or "your queue is ready to print"
+  let desk=null;try{desk=sessionStorage.getItem('mprint-desk');}catch(e){}
+  if(fd.get('from')==='desk'||desk){const b=document.createElement('a');b.className='btn back';b.id='backdesk';b.href=desk||'desk/';b.textContent=T('backToDesk');document.querySelector('header.top').prepend(b);}
+  if(fd.get('from')==='desk'){history.replaceState(null,'',location.pathname);const own=fd.get('own')==='1';
+    setTimeout(()=>{if(own){$('msg').textContent=T('ownStart');const t=$('tabs');if(t&&t.scrollIntoView)t.scrollIntoView({block:'center'});}
+      else{$('msg').textContent=T('fromDesk',+fd.get('n')||0);const qe=$('make');if(qe&&qe.scrollIntoView)qe.scrollIntoView({block:'center'});}},400);}
   const c=document.createElement('canvas');c.width=760;c.height=590;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,760,590);
   const cols=['#ff7a59','#ffc93c','#7bd389','#5ec2e8','#b892ff','#ff8fb8','#f2994a','#56ccf2'];
   for(let i=0;i<8;i++){const cx=110+(i%4)*180,cy=110+Math.floor(i/4)*190,r=82;
