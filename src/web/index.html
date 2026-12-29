@@ -4,15 +4,15 @@
 <meta name="description" content="Make button pins: add a sheet of designs, pick your pins, print a page at actual size." data-i18n-attr="content:metaDescription">
 <link rel="stylesheet" href="slices/whats-new/slice.css">
 <script src="slices/whats-new/whats-new.js" defer></script>
+<meta name="theme-color" content="#0b0f1a"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cheerful craft table, precise about millimetres
    IDEA: a pin-maker's cutting mat with a print queue clipped beside it
    PICTURE: the uploaded sheet itself, every circle tappable
-   COLOUR+TYPE: paper white, hot pink accent, sunny yellow support; Fredoka titles, Nunito body
+   COLOUR+TYPE: Marilyn's logo: near-black, neon pink to act, cyan support, violet where they meet; Fredoka titles, Nunito body
    LAYOUT: sheet left, queue + press settings right, page previews below; stacks on phones */
-:root{color-scheme:light dark;--bg:light-dark(#fffaf5,#1b1420);--card:light-dark(#ffffff,#271d2d);--ink:light-dark(#221a26,#f6eef4);--mut:light-dark(#6f6274,#b9a9bf);--line:light-dark(#eadfe6,#3e3044);--pink:#ff3d7f;--sun:#ffc93c;--mat:light-dark(#fde9f0,#2f2135)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0b0f1a;--card:#141a28;--ink:#ffffff;--mut:#a9b4ca;--line:#2c3650;--pink:#ff2e96;--cyan:#00e5ff;--violet:#9646ff;--on:#0b0f1a;--err:#ffab91;--mat:#101a2b}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
@@ -23,6 +23,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 #printsheet{display:none}
 @media print{
   body>*:not(#printsheet){display:none!important}
+  :root{color-scheme:light}
   html,body{margin:0;padding:0;background:#fff!important}
   #printsheet{display:block}
   .ppage{position:relative;overflow:hidden;break-after:page;page-break-after:always}
@@ -38,11 +39,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:end;gap:8px 24px;padding:22px max(4vw,16px) 6px}
 .back{flex-basis:100%;width:max-content;color:var(--pink);font-weight:700;text-decoration:none}
-.top h1{font-size:clamp(34px,5vw,48px)}.top h1 span{color:var(--pink)}
+.top h1{font-size:clamp(34px,5vw,48px)}.top h1 span{color:var(--cyan)}.top h1{display:flex;align-items:center}.logo{width:1.35em;height:1.35em;margin-right:.35em;flex:none;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--violet) 65%,transparent))}
 .top p{margin:0;color:var(--mut);max-width:62ch}
 </style>
-<style>.home{margin-left:auto;display:inline-flex;flex-direction:column;justify-content:center;background:var(--pink);color:#fff;text-decoration:none;border-radius:14px;padding:8px 16px;min-height:44px;font-weight:700;line-height:1.2}.home small{font-weight:400;opacity:.9}.home:focus-visible{outline:3px solid var(--sun);outline-offset:2px}@media(max-width:620px){.home{margin-left:0;width:100%}}</style>
-<header class="top"><h1><span>M</span>print</h1><p data-i18n="intro">Add a sheet or single pictures, tap the pins you want, put them in the queue, then print a page when it's full.</p><a class="home" href="http://192.168.1.108:8631/pins"><span data-i18n="homePrint">At home? Print on the studio printer</span><small data-i18n="homeNote">Home wifi only. Away from home, make a PDF here.</small></a></header>
+<style>.home{margin-left:auto;display:inline-flex;flex-direction:column;justify-content:center;background:var(--pink);color:var(--on);text-decoration:none;border-radius:14px;padding:8px 16px;min-height:44px;font-weight:700;line-height:1.2}.home small{font-weight:400;opacity:.9}.home:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}@media(max-width:620px){.home{margin-left:0;width:100%}}</style>
+<header class="top"><h1><img class="logo" src="logo.svg" alt=""><span>M</span>print</h1><p data-i18n="intro">Add a sheet or single pictures, tap the pins you want, put them in the queue, then print a page when it's full.</p><a class="home" href="http://192.168.1.108:8631/pins"><span data-i18n="homePrint">At home? Print on the studio printer</span><small data-i18n="homeNote">Home wifi only. Away from home, make a PDF here.</small></a></header>
 
 <style>
 .wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(290px,1fr);gap:20px;padding:14px max(4vw,16px) 8px;max-width:1240px}
@@ -51,15 +52,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,label:focus-within
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;align-items:center}
 .tab{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:700}
 .tab[aria-pressed=true]{border-color:var(--pink);color:var(--pink)}
-.up{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--pink);color:#fff;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;cursor:pointer;position:relative}
+.up{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--pink);color:var(--on);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;cursor:pointer;position:relative}
 .up input{position:absolute;opacity:0;width:1px;height:1px}
 .stage{position:relative;background:var(--card);border-radius:12px;overflow:hidden;touch-action:manipulation;min-height:220px;display:grid;place-items:center}
 .stage canvas{display:block;width:100%;height:auto;cursor:pointer}
 .empty{padding:40px 20px;text-align:center;color:var(--mut)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 .btn{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:700}
-.btn[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#221a26}
-.btn.add{background:var(--pink);border-color:var(--pink);color:#fff}.btn:disabled{opacity:.45;cursor:default}
+.btn[aria-pressed=true]{background:var(--cyan);border-color:var(--cyan);color:var(--on)}
+.btn.add{background:var(--pink);border-color:var(--pink);color:var(--on)}.btn:disabled,.btn[class]:disabled{opacity:1;background:var(--card);border-color:var(--line);color:var(--mut);cursor:default}
 .note{font-size:14px;color:var(--mut);margin:8px 2px 0}
 .zoom{display:grid;gap:2px;margin-top:8px;font-weight:700;font-size:15px}
 input[type=range]{width:100%;accent-color:var(--pink);min-height:32px}
@@ -86,7 +87,7 @@ input[type=range]{width:100%;accent-color:var(--pink);min-height:32px}
 .panel h2{font-size:24px}
 .qh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .qh b{font-family:Fredoka,sans-serif;font-size:30px;color:var(--pink);font-weight:600;line-height:1}
-.fill{height:10px;border-radius:9px;background:var(--mat);overflow:hidden}.fill i{display:block;height:100%;background:var(--pink);border-radius:9px}
+.fill{height:10px;border-radius:9px;background:var(--mat);overflow:hidden}.fill i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--violet),var(--cyan));border-radius:9px}
 .queue{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px}
 .qi{position:relative}.qi img{width:100%;aspect-ratio:1;border-radius:50%;display:block;object-fit:cover;box-shadow:0 1px 5px rgba(0,0,0,.2);background:#fff}
 .qi button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;border:2px solid var(--card);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;line-height:1;padding:0}
@@ -94,14 +95,14 @@ input[type=range]{width:100%;accent-color:var(--pink);min-height:32px}
 .f{display:grid;gap:4px}.f>span{font-weight:700;font-size:15px}
 .f select,.f input[type=number]{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:16px}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.go{background:var(--pink);color:#fff;border:0;border-radius:14px;min-height:52px;font-size:18px;font-weight:700;cursor:pointer}
-.go:disabled{opacity:.45;cursor:default}
+.go{background:var(--pink);color:var(--on);border:0;border-radius:14px;min-height:52px;font-size:18px;font-weight:700;cursor:pointer}
+.go:disabled,.go.alt:disabled{opacity:1;background:var(--card);border-color:var(--line);color:var(--mut);box-shadow:inset 0 0 0 2px var(--line);cursor:default}
 .msg{font-size:14px;color:var(--mut);margin:0;min-height:1.2em}
-.go.alt{background:var(--sun);color:#221a26}
+.go.alt{background:var(--cyan);color:var(--on)}
 .orderbox{display:grid;gap:10px;background:var(--mat);border-radius:14px;padding:12px}
 .orderbox input,.orderbox textarea{width:100%;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:16px}
 #olist a{display:flex;align-items:center;min-height:44px;color:var(--pink);font-weight:700}
-.msg.bad{color:#c4194f;font-weight:700}
+.msg.bad{color:var(--err);font-weight:700}
 details summary{cursor:pointer;font-weight:700;min-height:32px}
 </style>
 <div class="side">
@@ -281,11 +282,11 @@ function drawStage(){const sg=$('stage');const s=sheets[cur];
   const k=Math.min(1,1100/s.img.width);cv.width=Math.round(s.img.width*k);cv.height=Math.round(s.img.height*k);
   const x=cv.getContext('2d');x.drawImage(s.img,0,0,cv.width,cv.height);
   s.circles.forEach((c,i)=>{const R=c.r*(1-st.ins/100)*k;x.beginPath();x.arc(c.x*k,c.y*k,R,0,6.2832);
-    if(c.on){x.lineWidth=Math.max(3,cv.width/250);x.strokeStyle='#ff3d7f';x.setLineDash([]);x.stroke();}
+    if(c.on){x.lineWidth=Math.max(3,cv.width/250);x.strokeStyle='#ff2e96';x.setLineDash([]);x.stroke();}
     else{x.fillStyle=c.done?'rgba(255,255,255,.45)':'rgba(255,255,255,.65)';x.fill();x.lineWidth=2;x.strokeStyle='#888';x.setLineDash([6,5]);x.stroke();x.setLineDash([]);}
     const b=Math.max(12,c.r*k*.2),bx=c.x*k+c.r*k*.68,by=c.y*k-c.r*k*.68;
-    if(c.on||c.done){x.fillStyle=c.on?'#ff3d7f':'#6f6274';x.beginPath();x.arc(bx,by,b,0,6.2832);x.fill();
-      x.fillStyle='#fff';x.font=`700 ${b*1.1}px Nunito,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(c.on?i+1:'✓',bx,by+1);}});
+    if(c.on||c.done){x.fillStyle=c.on?'#ff2e96':'#6f6274';x.beginPath();x.arc(bx,by,b,0,6.2832);x.fill();
+      x.fillStyle=c.on?'#0b0f1a':'#fff';x.font=`700 ${b*1.1}px Nunito,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(c.on?i+1:'✓',bx,by+1);}});
   renderTabs();}
 function tap(e){const s=sheets[cur];const cv=e.currentTarget,b=cv.getBoundingClientRect();
   const k=cv.width/s.img.width,px=(e.clientX-b.left)*cv.width/b.width/k,py=(e.clientY-b.top)*cv.height/b.height/k;

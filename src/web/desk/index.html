@@ -2,19 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-i18n="titleDesk">Marilyn's desk · Mprint</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0f1a"><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a pin maker's order desk, quick to tap with one thumb
    IDEA: order slips clipped on the cutting mat, the next thing to do on each
-   COLOUR+TYPE: paper white, hot pink accent, sunny yellow support; Fredoka titles, Nunito body */
-:root{color-scheme:light dark;--bg:light-dark(#fffaf5,#1b1420);--card:light-dark(#ffffff,#271d2d);--ink:light-dark(#221a26,#f6eef4);--mut:light-dark(#6f6274,#b9a9bf);--line:light-dark(#eadfe6,#3e3044);--pink:#ff3d7f;--sun:#ffc93c;--mat:light-dark(#fde9f0,#2f2135)}
+   COLOUR+TYPE: Marilyn's logo: near-black, neon pink to act, cyan support, violet where they meet; Fredoka titles, Nunito body */
+:root{color-scheme:dark;--bg:#0b0f1a;--card:#141a28;--ink:#ffffff;--mut:#a9b4ca;--line:#2c3650;--pink:#ff2e96;--cyan:#00e5ff;--violet:#9646ff;--on:#0b0f1a;--err:#ffab91;--mat:#101a2b}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:20px max(4vw,16px) 6px}
-.top h1{font-size:clamp(28px,6vw,42px)}.top h1 span{color:var(--pink)}
+.top h1{font-size:clamp(28px,6vw,42px)}.top h1 span{color:var(--cyan)}.top h1{display:flex;align-items:center}.logo{width:1.35em;height:1.35em;margin-right:.35em;flex:none;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--violet) 65%,transparent))}
 main{max-width:720px;padding:10px max(4vw,16px) 50px;display:grid;gap:16px}
 .mat{background:var(--mat);border-radius:18px;padding:14px;display:grid;gap:14px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
@@ -25,20 +26,20 @@ main{max-width:720px;padding:10px max(4vw,16px) 50px;display:grid;gap:16px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 input,textarea{min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--bg);font-size:16px;flex:1 1 140px}
 .btn{text-decoration:none;display:inline-flex;align-items:center;border:2px solid var(--line);background:var(--card);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:700}
-.btn.pri{background:var(--pink);border-color:var(--pink);color:#fff}
-.btn.sun{background:var(--sun);border-color:var(--sun);color:#221a26}
-.btn:disabled{opacity:.5;cursor:default}
+.btn.pri{background:var(--pink);border-color:var(--pink);color:var(--on)}
+.btn.sun{background:var(--cyan);border-color:var(--cyan);color:var(--on)}
+.btn:disabled,.btn[class]:disabled{opacity:1;background:var(--card);border-color:var(--line);color:var(--mut);cursor:default}
 .step{margin:0;font-weight:700}
 .step.act{color:var(--pink)}
 .who{margin:0;font-size:14px;color:var(--mut)}
 .pins,.qpins{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
 .pins img,.qpins img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);display:block}
 .msg{margin:0;font-size:14px;color:var(--mut);min-height:1.2em}
-.err{color:#c4194f;font-weight:700}
-.warn{background:var(--sun);color:#221a26;border-radius:10px;padding:8px 12px;margin:0;font-weight:700}
+.err{color:var(--err);font-weight:700}
+.warn{background:var(--cyan);color:var(--on);border-radius:10px;padding:8px 12px;margin:0;font-weight:700}
 .done{opacity:.75}
 </style></head><body>
-<header class="top"><h1><span>M</span><span data-i18n="deskTitleRest" style="color:inherit">arilyn's desk</span></h1></header>
+<header class="top"><h1><img class="logo" src="../logo.svg" alt=""><span>M</span><span data-i18n="deskTitleRest" style="color:inherit">arilyn's desk</span></h1></header>
 <main id="main">
  <p class="msg" id="gate" hidden data-i18n="gate">This desk opens with Marilyn's private link. Ask for it again if it got lost.</p>
  <div class="mat" id="desk" hidden>
