@@ -2,19 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title data-i18n="titleOrder">My pin order · Mprint</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0f1a"><link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cheerful craft table, plain words for a kid checking on their pins
    IDEA: a little order slip pinned to the cutting mat
-   COLOUR+TYPE: paper white, hot pink accent, sunny yellow support; Fredoka titles, Nunito body */
-:root{color-scheme:light dark;--bg:light-dark(#fffaf5,#1b1420);--card:light-dark(#ffffff,#271d2d);--ink:light-dark(#221a26,#f6eef4);--mut:light-dark(#6f6274,#b9a9bf);--line:light-dark(#eadfe6,#3e3044);--pink:#ff3d7f;--sun:#ffc93c;--mat:light-dark(#fde9f0,#2f2135)}
+   COLOUR+TYPE: Marilyn's logo: near-black, neon pink to act, cyan support, violet where they meet; Fredoka titles, Nunito body */
+:root{color-scheme:dark;--bg:#0b0f1a;--card:#141a28;--ink:#ffffff;--mut:#a9b4ca;--line:#2c3650;--pink:#ff2e96;--cyan:#00e5ff;--violet:#9646ff;--on:#0b0f1a;--err:#ffab91;--mat:#101a2b}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}
 button,a{font:inherit}
 button:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:20px max(4vw,16px) 6px}
-.top h1{font-size:clamp(30px,6vw,44px)}.top h1 span{color:var(--pink)}
+.top h1{font-size:clamp(30px,6vw,44px)}.top h1 span{color:var(--cyan)}.top h1{display:flex;align-items:center}.logo{width:1.35em;height:1.35em;margin-right:.35em;flex:none;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--violet) 65%,transparent))}
 .top a{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:700}
 main{max-width:640px;padding:10px max(4vw,16px) 40px;margin:0 auto 0 0}
 .mat{background:var(--mat);border-radius:18px;padding:14px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
@@ -22,17 +23,17 @@ main{max-width:640px;padding:10px max(4vw,16px) 40px;margin:0 auto 0 0}
 .who{margin:0;color:var(--mut);font-size:15px}
 .status{font-family:Fredoka,sans-serif;font-weight:600;font-size:clamp(24px,5.5vw,32px);line-height:1.15;margin:0}
 .status.good{color:var(--pink)}
-.go{display:flex;align-items:center;justify-content:center;text-align:center;background:var(--pink);color:#fff;border:0;border-radius:14px;min-height:56px;padding:8px 16px;font-size:19px;font-weight:700;cursor:pointer;text-decoration:none}
-.go.alt{background:var(--sun);color:#221a26}
-.go:disabled{opacity:.5;cursor:default}
+.go{display:flex;align-items:center;justify-content:center;text-align:center;background:var(--pink);color:var(--on);border:0;border-radius:14px;min-height:56px;padding:8px 16px;font-size:19px;font-weight:700;cursor:pointer;text-decoration:none}
+.go.alt{background:var(--cyan);color:var(--on)}
+.go:disabled,.go.alt:disabled{opacity:1;background:var(--card);border-color:var(--line);color:var(--mut);box-shadow:inset 0 0 0 2px var(--line);cursor:default}
 .pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px}
 .pins img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.2);display:block}
 .msg{margin:0;color:var(--mut);font-size:14px;min-height:1.2em}
-.err{color:#c4194f;font-weight:700}
+.err{color:var(--err);font-weight:700}
 .small{font-size:14px;color:var(--mut);margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<header class="top"><h1><span>M</span>print</h1><a href="../" data-i18n="backToMaker">Make more pins</a></header>
+<header class="top"><h1><img class="logo" src="../logo.svg" alt=""><span>M</span>print</h1><a href="../" data-i18n="backToMaker">Make more pins</a></header>
 <main><div class="mat"><section class="slip" aria-live="polite" id="slip">
  <p class="who" id="who" data-i18n="orderLooking">Looking for your order…</p>
  <p class="status" id="status"></p>

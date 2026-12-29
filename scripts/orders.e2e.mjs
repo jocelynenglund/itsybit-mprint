@@ -13,7 +13,7 @@ const { chromium } = require("playwright");
 const web = fileURLToPath(new URL("../src/web/", import.meta.url));
 const shots = process.env.SHOTS || "/home/jawss/.claude/jobs/c2b44d10/tmp/pin-orders-shots";
 fs.mkdirSync(shots, { recursive: true });
-const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".wasm": "application/wasm", ".json": "application/json" };
 
 const staticServer = http.createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname);

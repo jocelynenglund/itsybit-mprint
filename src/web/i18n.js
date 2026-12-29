@@ -405,8 +405,8 @@
   const css = document.createElement("style");
   css.textContent = ".langtog{display:inline-flex;gap:0;border:2px solid var(--line,#ddd);border-radius:14px;overflow:hidden;background:var(--card,#fff);flex:none}" +
     ".langtog button{min-width:44px;min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--ink,#222);font:700 14px/1 Nunito,system-ui,sans-serif;cursor:pointer}" +
-    ".langtog button[aria-pressed=true]{background:var(--pink,#ff3d7f);color:#fff}" +
-    ".langtog button:focus-visible{outline:3px solid var(--sun,#ffc93c);outline-offset:-3px}" +
+    ".langtog button[aria-pressed=true]{background:var(--pink,#ff2e96);color:var(--on,#0b0f1a)}" +
+    ".langtog button:focus-visible{outline:3px solid var(--cyan,#00e5ff);outline-offset:-3px}" +
     ".top>.langtog{margin-left:auto}.top>a+.langtog{margin-left:0}.top.has-home{position:relative}.top.has-home>.langtog{position:absolute;top:8px;right:max(4vw,16px)}";
   document.head.appendChild(css);
   function toggle() {

@@ -4,7 +4,7 @@
 .wn-pill {
   position: fixed; bottom: 14px; right: 14px; z-index: 40;
   display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
-  appearance: none; border: 1px solid var(--line-2); background: var(--card); color: var(--mut);
+  appearance: none; border: 1px solid var(--line); background: var(--card); color: var(--mut);
   border-radius: 999px; padding: 8px 13px 8px 11px; font-family: var(--wn-font);
   font-weight: 600; font-size: 13px; box-shadow: 0 8px 22px -14px rgba(40,26,15,.55);
   transition: transform .12s ease, box-shadow .12s ease;
